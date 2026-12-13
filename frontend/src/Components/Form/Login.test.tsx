@@ -87,6 +87,26 @@ describe("login UI", () => {
     });
   });
 
+  it("offers the bookmark button for this site, with the console command as the fallback", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LoginFormWithID />);
+    await user.click(screen.getByRole("button", { name: "Οδηγίες εύρεσης ID" }));
+
+    const bookmark = await screen.findByRole("link", { name: "Efood Analytics" });
+    const code = decodeURIComponent(bookmark.getAttribute("href") ?? "");
+    expect(code.startsWith("javascript:")).toBe(true);
+    expect(code).toContain(JSON.stringify(window.location.origin));
+    const carousel = bookmark.closest(".mantine-Carousel-viewport");
+    expect(carousel).not.toBeNull();
+    const cancelDrag = (event: Event) => event.preventDefault();
+    carousel!.addEventListener("dragstart", cancelDrag);
+    const drag = new Event("dragstart", { bubbles: true, cancelable: true });
+    expect(bookmark.dispatchEvent(drag)).toBe(true);
+    carousel!.removeEventListener("dragstart", cancelDrag);
+    expect(screen.getByText(/userSid\[\^0-9a-f\]/)).toBeInTheDocument();
+    expect(screen.queryByText("window.app.userSid")).not.toBeInTheDocument();
+  });
+
   it("renders logged-in state with dashboard link", () => {
     mockedUseAuth.mockReturnValue({
       user: testUser,

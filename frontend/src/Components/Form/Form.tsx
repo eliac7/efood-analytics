@@ -1,10 +1,12 @@
 import { useAuth } from "../../Hooks/Auth/useAuth";
+import { useSessionReceiver } from "../../Hooks/Auth/useSessionReceiver";
 import AlreadyLoggedIn from "./AlreadyLoggedIn";
 import Login from "./Login";
 import styles from "./HomeIllustration.module.css";
 
 function Form() {
-  const { user } = useAuth();
+  const { user, loginWithSessionId } = useAuth();
+  useSessionReceiver(loginWithSessionId);
 
   return (
     <div className="grid w-full items-center gap-8 md:grid-cols-[1fr_0.85fr] md:gap-16">

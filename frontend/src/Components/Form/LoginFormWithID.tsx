@@ -4,6 +4,7 @@ import { TextInput, Button, Stack, ActionIcon, Tooltip } from "@mantine/core";
 import { useAuth } from "../../Hooks/Auth/useAuth";
 import { RiInformationLine } from "react-icons/ri";
 import InstructionsMoal from "./InstructionsModal";
+import { SESSION_ID_PATTERN } from "../../utils/bookmarklet";
 
 function LoginFormWithID() {
   const { loginWithSessionId, loading } = useAuth();
@@ -18,11 +19,7 @@ function LoginFormWithID() {
         value = value.replace(/\s/g, "").replace(/['"]+/g, "");
 
         if (!value) return "Το ID είναι υποχρεωτικό";
-        if (
-          !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(
-            value
-          )
-        ) {
+        if (!SESSION_ID_PATTERN.test(value)) {
           return "Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX";
         }
         return null;
