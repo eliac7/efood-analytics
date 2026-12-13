@@ -105,6 +105,21 @@ a {
   font-family: var(--font-body) !important;
 }
 
+/* Apply the active app theme to tooltips in every ApexCharts chart. */
+:root[data-mantine-color-scheme] .apexcharts-tooltip,
+:root[data-mantine-color-scheme] .apexcharts-xaxistooltip,
+:root[data-mantine-color-scheme] .apexcharts-yaxistooltip {
+  color: var(--menu-ink);
+  background: var(--menu-panel);
+  border: 1px solid var(--menu-panel-line);
+}
+
+:root[data-mantine-color-scheme] .apexcharts-tooltip .apexcharts-tooltip-title {
+  color: var(--menu-ink);
+  background: var(--menu-ground);
+  border-bottom: 1px solid var(--menu-panel-line);
+}
+
 /* A charcoal price box with light numerals, as on the menu board. */
 .price-box {
   display: inline-flex;
