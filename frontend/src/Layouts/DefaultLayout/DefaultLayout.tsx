@@ -5,7 +5,7 @@ function DefaultLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main className="flex-1 flex justify-center items-center">
+      <main className="mx-auto w-full flex-1 px-3 pt-4 sm:px-4 lg:px-8">
         {children}
       </main>
       <Footer />

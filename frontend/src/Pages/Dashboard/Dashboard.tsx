@@ -7,32 +7,12 @@ import {
   useEffect,
 } from "react";
 import DefaultLayout from "../../Layouts/DefaultLayout/DefaultLayout";
-import { Alert, Container, Flex, Select } from "@mantine/core";
+import { Alert, Select } from "@mantine/core";
 import Loading from "../../Components/Loading/Loading";
 import { PerYear } from "../../types";
 import { parseOrderAnalyticsResponse } from "../../utils/analyticsValidation";
-import DashboardCard from "./Cards/DashboardCard";
-import { AiOutlineShoppingCart } from "react-icons/ai";
-import { BsPiggyBank } from "react-icons/bs";
-import {
-  FaCity,
-  FaClock,
-  FaHandsHelping,
-  FaHourglassHalf,
-  FaMedal,
-  FaTicketAlt,
-  FaTruck,
-  FaUtensils,
-} from "react-icons/fa";
-import { CgRowLast } from "react-icons/cg";
 import { GoGraph } from "react-icons/go";
 import StoresPanel from "./Stores/StoresPanel";
-import {
-  dateFormat,
-  formatAmount,
-  NO_DATA,
-  timeFormat,
-} from "../../utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import EfoodAxios from "../../Services/EfoodAxios/Efoodaxios";
 import { UserContext } from "../../Services/UserContext/UserContext";
@@ -48,9 +28,12 @@ import CostBreakdownPanel from "./CostBreakdown/CostBreakdownPanel";
 import SpendingPanel from "./Spending/SpendingPanel";
 import OrderFiltersPanel from "./History/OrderFiltersPanel";
 import OrderHistoryPanel from "./History/OrderHistoryPanel";
+import LitBoard from "./Board/LitBoard";
+import DetailsPanel from "./Board/DetailsPanel";
 import {
   buildFilteredView,
   EMPTY_ORDER_FILTERS,
+  paymentLabel,
   type OrderFilters,
 } from "../../utils/ordersAnalytics";
 
@@ -156,31 +139,19 @@ function Dashboard() {
 
   return (
     <>
-      {isLoading && (
-        <div className="fixed top-0 left-0 w-full h-full z-50">
-          <Loading isLoading={isLoading} />
-        </div>
-      )}
+      <Loading isLoading={isLoading} />
       <DefaultLayout>
-        <Container
-          size="xl"
-          w="100%"
-          miw={0}
-          className="
-          p-4
-         bg-white-200 rounded-md bg-clip-padding backdrop-filter backdrop-blur-md bg-opacity-20 shadow-xl
-         firefox:bg-opacity-100 firefox:backdrop-filter-none firefox:bg-gray-600
-      "
-        >
+        <div className={isLoading && !ordersState ? "hidden" : "flex flex-col gap-4 pb-6"}>
           {isError ? (
-            <Alert color="red" title="Δεν φορτώθηκαν οι παραγγελίες" mb="md">
+            <Alert color="red" title="Δεν φορτώθηκαν οι παραγγελίες">
               {ordersState
                 ? "Τα προηγούμενα στοιχεία σου είναι ακόμα εδώ. "
                 : ""}
               Δοκίμασε ξανά σε λίγο.
             </Alert>
           ) : null}
-          <Flex justify={"space-between"} align="flex-end">
+
+          <div className="flex items-end gap-2">
             <Select
               label="Επιλογή Έτους"
               placeholder="Επιλογή Έτους"
@@ -192,10 +163,21 @@ function Dashboard() {
                 }
               }}
               clearable={false}
-              style={{ zIndex: 401 }}
+              allowDeselect={false}
+              className="min-w-0 flex-1 sm:max-w-60 sm:flex-none"
+              styles={{ label: { fontWeight: 600 } }}
+              comboboxProps={{ zIndex: 401 }}
             />
             <TimeStampChecker refetch={refetch} />
-          </Flex>
+          </div>
+
+          <LitBoard
+            totals={selectedYearOrders}
+            timeline={view?.timeline}
+            year={effectiveSelectedYear ?? "all"}
+            filtered={!!view?.scope}
+          />
+
           {ordersState ? (
             <OrderFiltersPanel
               history={ordersState.history}
@@ -205,7 +187,7 @@ function Dashboard() {
             />
           ) : null}
           {(view?.excludedUndated ?? 0) > 0 ? (
-            <Alert color="orange" title="Παραγγελίες χωρίς ημερομηνία" mt="sm">
+            <Alert color="orange" title="Παραγγελίες χωρίς ημερομηνία">
               {view!.excludedUndated}{" "}
               {view!.excludedUndated === 1
                 ? "παραγγελία δεν έχει ημερομηνία και μένει"
@@ -215,78 +197,7 @@ function Dashboard() {
               έτη» και καθάρισε τις ημερομηνίες στα φίλτρα.
             </Alert>
           ) : null}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 my-4">
-            <DashboardCard
-              title="Πρώτη παραγγελία"
-              value={dateFormat(selectedYearOrders?.firstOrder)}
-              icon={<FaMedal size={40} />}
-              color="rgba(234, 179, 8, 0.25)"
-            />
-            <DashboardCard
-              title="Τελευταία παραγγελία"
-              value={dateFormat(selectedYearOrders?.lastOrder)}
-              icon={<CgRowLast size={40} />}
-              color="rgba(59, 130, 246, 0.25)"
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-4">
-            <DashboardCard
-              title="Συνολικές Παραγγελίες"
-              value={selectedYearOrders?.totalOrders ?? NO_DATA}
-              icon={<AiOutlineShoppingCart size={40} />}
-              color="rgba(34, 197, 94, 0.25)"
-            />
-            <DashboardCard
-              title="Συνολική Δαπάνη"
-              value={formatAmount(selectedYearOrders?.totalPrice)}
-              color="rgba(220, 38, 38, 0.25)"
-              icon={<BsPiggyBank size={40} />}
-            />
-            <DashboardCard
-              title="Μέσος Όρος / Παραγγελία"
-              value={
-                selectedYearOrders && selectedYearOrders.totalOrders > 0
-                  ? formatAmount(
-                      selectedYearOrders.totalPrice /
-                        selectedYearOrders.totalOrders,
-                    )
-                  : NO_DATA
-              }
-              icon={<GoGraph size={40} />}
-            />
-            <DashboardCard
-              title="Συνολικά φιλοδωρήματα"
-              value={formatAmount(selectedYearOrders?.totalTips)}
-              icon={<FaHandsHelping size={40} />}
-              color="rgba(249, 115, 22, 0.25)"
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-4 gap-4 my-4">
-            <DashboardCard
-              title="Συνολικά Έξοδα Παράδοσης"
-              value={formatAmount(selectedYearOrders?.deliveryCost)}
-              icon={<FaTruck size={40} />}
-              color="rgba(168, 85, 247, 0.25)"
-            />
-            <DashboardCard
-              title="Έκπτωση από κουπόνια"
-              value={formatAmount(selectedYearOrders?.couponAmount)}
-              icon={<FaTicketAlt size={40} />}
-              color="rgba(236, 72, 153, 0.25)"
-            />
-            <DashboardCard
-              title="Μέση εκτίμηση χρόνου παράδοσης"
-              value={timeFormat(selectedYearOrders?.averageDeliveryTime)}
-              icon={<FaHourglassHalf size={40} />}
-              color="rgba(99, 102, 241, 0.25)"
-            />
-            <DashboardCard
-              title="Μοναδικά καταστήματα"
-              value={selectedYearOrders?.uniqueRestaurants ?? NO_DATA}
-              icon={<FaUtensils size={40} />}
-              color="rgba(234, 179, 8, 0.25)"
-            />
-          </div>
+
           {view && (
             <SpendingPanel
               timeline={view.timeline}
@@ -294,6 +205,28 @@ function Dashboard() {
               scope={view.scope}
             />
           )}
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {selectedYearOrders && <DetailsPanel totals={selectedYearOrders} />}
+            {selectedYearOrders?.restaurantWithMostMoneySpent && (
+              <RestaurantCard
+                data={selectedYearOrders.restaurantWithMostMoneySpent}
+              />
+            )}
+            {selectedYearOrders?.mostOrderedProduct && (
+              <OrderCard data={selectedYearOrders.mostOrderedProduct} />
+            )}
+          </div>
+
+          {view ? (
+            <StoresPanel
+              key={viewKey}
+              restaurants={view.all.restaurants}
+              history={view.history}
+              totalPrice={view.all.totalPrice}
+              onShowOrders={showStoreOrders}
+            />
+          ) : null}
           {selectedYearOrders && (
             <CostBreakdownPanel
               data={selectedYearOrders.costBreakdown}
@@ -302,85 +235,56 @@ function Dashboard() {
             />
           )}
           {view ? (
-            <>
-              <StoresPanel
-                key={viewKey}
-                restaurants={view.all.restaurants}
-                history={view.history}
-                totalPrice={view.all.totalPrice}
-                onShowOrders={showStoreOrders}
-              />
-              <div
-                ref={historyRef}
-                tabIndex={-1}
-                aria-label="Προβολή ιστορικού"
-              >
-                <OrderHistoryPanel key={viewKey} history={view.history} />
-              </div>
-            </>
+            <div
+              ref={historyRef}
+              tabIndex={-1}
+              aria-label="Προβολή ιστορικού"
+              className="scroll-mt-4 outline-none"
+            >
+              <OrderHistoryPanel key={viewKey} history={view.history} />
+            </div>
           ) : null}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 my-4">
-            {selectedYearOrders?.restaurantWithMostMoneySpent && (
-              <RestaurantCard
-                data={selectedYearOrders?.restaurantWithMostMoneySpent}
-              />
-            )}
 
-            {selectedYearOrders?.mostOrderedProduct && (
-              <OrderCard data={selectedYearOrders?.mostOrderedProduct} />
-            )}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 my-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {selectedYearOrders?.phases && (
               <HourCard
                 title="Ώρα με τις περισσότερες παραγγελίες"
-                value={selectedYearOrders?.phases}
-                icon={<FaClock size={40} />}
+                value={selectedYearOrders.phases}
               />
             )}
             {selectedYearOrders?.cities && (
               <MapCard
                 title="Πόλη με τις περισσότερες παραγγελίες"
-                value={selectedYearOrders?.cities}
-                color="rgba(13, 148, 136, 0.25)"
-                icon={<FaCity size={40} />}
+                value={selectedYearOrders.cities}
               />
             )}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 my-4">
             {selectedYearOrders?.months && (
               <WeekdayChart
-                data={selectedYearOrders?.months}
+                data={selectedYearOrders.months}
                 title="Παραγγελίες ανά μήνα"
-                color="rgba(59, 130, 246, 0.25)"
               />
             )}
             {selectedYearOrders?.weekdays && (
               <WeekdayChart
-                data={selectedYearOrders?.weekdays}
+                data={selectedYearOrders.weekdays}
                 title="Παραγγελίες ανά ημέρα"
-                color="rgba(34, 197, 94, 0.25)"
               />
             )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 my-4">
             {selectedYearOrders?.platforms && (
               <PlatformAndPaymentChart
-                data={selectedYearOrders?.platforms}
+                data={selectedYearOrders.platforms}
                 title="Πλατφόρμες παραγγελιών"
-                color="rgba(59, 130, 246, 0.25)"
               />
             )}
             {selectedYearOrders?.paymentMethods && (
               <PlatformAndPaymentChart
-                data={selectedYearOrders?.paymentMethods}
+                data={selectedYearOrders.paymentMethods}
                 title="Τρόποι Πληρωμής"
-                color="rgba(34, 197, 94, 0.25)"
+                formatLabel={paymentLabel}
               />
             )}
           </div>
-        </Container>
+        </div>
       </DefaultLayout>
     </>
   );

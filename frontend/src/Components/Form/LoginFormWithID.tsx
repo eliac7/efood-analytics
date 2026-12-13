@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useForm } from "@mantine/form";
-import { TextInput, Button, Stack, Tooltip } from "@mantine/core";
+import { TextInput, Button, Stack, ActionIcon, Tooltip } from "@mantine/core";
 import { useAuth } from "../../Hooks/Auth/useAuth";
 import { RiInformationLine } from "react-icons/ri";
 import InstructionsMoal from "./InstructionsModal";
@@ -41,7 +41,6 @@ function LoginFormWithID() {
         <Stack>
           <TextInput
             label="ID"
-            labelProps={{ style: { color: "white" } }}
             description="Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
             placeholder="Εισάγετε το ID σας"
             required
@@ -53,15 +52,16 @@ function LoginFormWithID() {
                 multiline
                 w={200}
                 withArrow
-                position="right"
+                position="left"
               >
-                <div className="animate-pulse flex items-center justify-center cursor-pointer">
-                  <RiInformationLine
-                    size="20"
-                    fill="currentColor"
-                    onClick={() => setOpenModal(true)}
-                  />
-                </div>
+                <ActionIcon
+                  variant="subtle"
+                  color="tomato"
+                  aria-label="Οδηγίες εύρεσης ID"
+                  onClick={() => setOpenModal(true)}
+                >
+                  <RiInformationLine size={20} />
+                </ActionIcon>
               </Tooltip>
             }
           />
@@ -70,10 +70,10 @@ function LoginFormWithID() {
             loading={loading}
             disabled={loading}
             type="submit"
-            color="blue"
-            variant="outline"
-            radius="lg"
-            className="w-full md:w-1/2 mx-auto my-5"
+            color="tomato"
+            size="md"
+            fullWidth
+            mt="xs"
           >
             Σύνδεση
           </Button>

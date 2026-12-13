@@ -82,7 +82,6 @@ export default function OrderFiltersPanel({
       className={styles.panel}
       bg="var(--analytics-panel-bg)"
       withBorder
-      my="md"
       p={0}
     >
       <Accordion

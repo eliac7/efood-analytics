@@ -5,16 +5,14 @@ import { useAuth } from "../../Hooks/Auth/useAuth";
 function AlreadyLoggedIn() {
   const { user } = useAuth();
   return (
-    <div className="flex flex-col items-center justify-center flex-1 w-full h-full bg-slate-700 p-5 rounded-lg">
-      <h1 className="text-2xl text-center font-bold text-white mb-5">
+    <div className="flex flex-col gap-5">
+      <h2 className="m-0 text-xl font-semibold">
         Καλώς ήρθες {user?.name}
-      </h1>
+      </h2>
 
-      <Link to="/dashboard" className="w-full text-center">
-        <Button color="blue" variant="filled" className="max-w-60 w-full">
-          Δες τα στατιστικά σου
-        </Button>
-      </Link>
+      <Button component={Link} to="/dashboard" color="tomato" size="md" fullWidth>
+        Δες τα στατιστικά σου
+      </Button>
     </div>
   );
 }

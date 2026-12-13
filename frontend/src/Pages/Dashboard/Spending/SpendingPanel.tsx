@@ -9,7 +9,6 @@ import {
   Table,
   Text,
   Title,
-  useMantineColorScheme,
 } from "@mantine/core";
 import ReactApexChart from "react-apexcharts";
 import type { ApexOptions } from "apexcharts";
@@ -21,6 +20,8 @@ import type {
 } from "../../../types";
 import { formatAmount, NO_DATA } from "../../../utils/helpers";
 import styles from "../AnalyticsPanel.module.css";
+import PanelStrip from "../PanelStrip";
+import { useChartTheme } from "../chartTheme";
 
 const dateLabel = (value: string) => value.split("-").reverse().join("/");
 const decimal = (value: number) =>
@@ -127,7 +128,7 @@ export default function SpendingPanel({
   const [frequency, setFrequency] = useState("months");
   const [range, setRange] = useState("24");
   const [comparisonKey, setComparisonKey] = useState("month");
-  const { colorScheme } = useMantineColorScheme();
+  const chartTheme = useChartTheme();
   const weekly = frequency === "weeks";
   const buckets = useMemo(() => {
     const source = weekly ? timeline.weeks : timeline.months;
@@ -143,20 +144,23 @@ export default function SpendingPanel({
     () => ({
       chart: {
         toolbar: { show: false },
-        foreColor: colorScheme === "dark" ? "#fff" : "#2E4053",
+        foreColor: chartTheme.ink2,
+        fontFamily: chartTheme.fontFamily,
         animations: { enabled: false },
       },
+      grid: { borderColor: chartTheme.line, strokeDashArray: 4 },
+      plotOptions: { bar: { borderRadius: 3, columnWidth: "64%" } },
       xaxis: {
         categories: buckets.map((b) => periodLabel(b, weekly)),
         labels: { hideOverlappingLabels: true },
       },
       yaxis: { labels: { formatter: (value: number) => formatAmount(value) } },
       tooltip: { y: { formatter: (value: number) => formatAmount(value) } },
-      colors: ["#3b82f6"],
+      colors: [chartTheme.spend],
       dataLabels: { enabled: false },
       stroke: { width: 2, curve: "straight" },
     }),
-    [buckets, weekly, colorScheme],
+    [buckets, weekly, chartTheme],
   );
   const referenceYear = timeline.coverage.through.slice(0, 4);
   const activeKey = scope
@@ -172,31 +176,13 @@ export default function SpendingPanel({
       component="section"
       aria-label="Δαπάνη και τάσεις"
       withBorder
-      radius="md"
-      my="md"
-      p="lg"
+      padding="lg"
       className={styles.panel}
       bg="var(--analytics-panel-bg)"
     >
-      <Group justify="space-between">
-        <Title order={2} size="h3">
-          Δαπάνη και τάσεις
-        </Title>
-        <Badge variant="light">{year === "all" ? "Όλα τα έτη" : year}</Badge>
-      </Group>
-      <Text size="sm" c="dimmed" mt="xs">
-        Ενημερώθηκε:{" "}
-        {new Date(timeline.asOf).toLocaleString("el-GR", {
-          timeZone: "Europe/Athens",
-        })}{" "}
-        (ώρα Αθήνας). Ιστορικό:{" "}
-        {c.from ? `${dateLabel(c.from)}–${dateLabel(c.through)}` : NO_DATA}.
-      </Text>
-      <Text size="sm" c="dimmed" mb="md">
-        Το γράφημα περιλαμβάνει και τη σημερινή ημέρα μέχρι την τελευταία
-        ενημέρωση. Για τη σύγκριση μετράμε μόνο πλήρεις ημέρες, όσες χωρούν και
-        στις δύο περιόδους.
-      </Text>
+      <PanelStrip title="Δαπάνη και τάσεις">
+        <Badge>{year === "all" ? "Όλα τα έτη" : year}</Badge>
+      </PanelStrip>
       {c.undatedOrders > 0 || c.futureOrders > 0 ? (
         <Alert color="orange" title="Παραγγελίες εκτός γραφήματος" mb="md">
           {c.undatedOrders > 0
@@ -209,8 +195,9 @@ export default function SpendingPanel({
           σωστές ημερομηνίες, δεν υπολογίζουμε μεταβολή.
         </Alert>
       ) : null}
-      <Group align="flex-end" mb="sm">
+      <Group align="flex-end" mb="sm" gap="sm">
         <NativeSelect
+          className="min-w-36 flex-1"
           label="Ομαδοποίηση δαπάνης"
           value={frequency}
           onChange={(event) => setFrequency(event.currentTarget.value)}
@@ -220,6 +207,7 @@ export default function SpendingPanel({
           ]}
         />
         <NativeSelect
+          className="min-w-52 flex-[2]"
           label="Διάστημα γραφήματος"
           value={range}
           onChange={(event) => setRange(event.currentTarget.value)}
@@ -292,6 +280,19 @@ export default function SpendingPanel({
       ) : (
         <Text my="md">{NO_DATA}</Text>
       )}
+      <Text size="sm" c="dimmed">
+        Ενημερώθηκε:{" "}
+        {new Date(timeline.asOf).toLocaleString("el-GR", {
+          timeZone: "Europe/Athens",
+        })}{" "}
+        (ώρα Αθήνας). Ιστορικό:{" "}
+        {c.from ? `${dateLabel(c.from)}–${dateLabel(c.through)}` : NO_DATA}.
+      </Text>
+      <Text size="sm" c="dimmed" mb="md">
+        Το γράφημα περιλαμβάνει και τη σημερινή ημέρα μέχρι την τελευταία
+        ενημέρωση. Για τη σύγκριση μετράμε μόνο πλήρεις ημέρες, όσες χωρούν και
+        στις δύο περιόδους.
+      </Text>
       <Title order={3} size="h4" mt="lg">
         Σύγκριση περιόδων
       </Title>
