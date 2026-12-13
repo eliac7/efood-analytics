@@ -14,7 +14,6 @@ export const COST_COMPONENT_KEYS: CostComponentKey[] = [
   "tips",
   "priority",
   "smallOrder",
-  "recycling",
   "donation",
   "coupon",
   "joker",
@@ -26,7 +25,6 @@ export const ADDITIONAL_CHARGE_KEYS: CostComponentKey[] = [
   "tips",
   "priority",
   "smallOrder",
-  "recycling",
   "donation",
 ];
 
@@ -72,8 +70,12 @@ function couponOutsideLines(order: EfoodOrder): number | null {
 function orderComponents(
   order: EfoodOrder,
 ): Record<CostComponentKey, number | null> {
+  // Older histories list offer items at list price and omit the offer line, so the paid amount is unknown.
+  const offerWithoutLine =
+    order.products.some((p) => p.is_offer && p.unit_price > 0) &&
+    !order.products.some((p) => p.is_offer && p.unit_price <= 0);
   return {
-    productLines: sum(
+    productLines: offerWithoutLine ? null : sum(
       order.products.map((product) => {
         const cents = toCents(product.quantity * product.unit_price);
         return Number.isSafeInteger(cents) ? cents : null;
@@ -85,7 +87,6 @@ function orderComponents(
     tips: amount(order.tip),
     priority: amount(order.priority_fee),
     smallOrder: amount(order.small_order_fee),
-    recycling: amount(order.pvc_recycling_taxes),
     donation: amount(order.csr?.amount),
     coupon: couponOutsideLines(order),
     joker: amount(order.joker_discount),

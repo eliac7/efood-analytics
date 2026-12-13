@@ -15,6 +15,13 @@ describe("order analytics", () => {
     expect(stats.months).toEqual({});
     expect(stats.firstOrder).toBeNull();
   });
+  it("counts one city when efood adds a trailing comma to its name", () => {
+    const stats = analyzeOrders([
+      { ...analyticsOrders[0], delivery_address: { city: "Πειραιάς" } },
+      { ...analyticsOrders[0], id: "comma", delivery_address: { city: "Πειραιάς, " } },
+    ]).all;
+    expect(stats.cities).toEqual({ Πειραιάς: 2 });
+  });
   it("excludes discount adjustments and separates products without item codes by identity", () => {
     const base = analyticsOrders[0];
     const product = { item_code: "", name: "Coffee", quantity: 2, unit_price: 3 };

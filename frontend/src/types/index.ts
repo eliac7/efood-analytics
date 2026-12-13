@@ -43,7 +43,6 @@ export type CostComponentKey =
   | "tips"
   | "priority"
   | "smallOrder"
-  | "recycling"
   | "donation"
   | "coupon"
   | "joker";

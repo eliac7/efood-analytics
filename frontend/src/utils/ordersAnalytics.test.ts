@@ -13,6 +13,7 @@ describe("shared filtered analytics", () => {
   it("labels observed payment methods and safely retains any unknown code", () => {
     expect(paymentLabel("applepay")).toBe("Apple Pay");
     expect(paymentLabel("googlepay")).toBe("Google Pay");
+    expect(paymentLabel("revolutpay")).toBe("Revolut Pay");
     for (const code of ["new_method", "constructor", "toString", "__proto__"])
       expect(paymentLabel(code)).toBe(code);
   });

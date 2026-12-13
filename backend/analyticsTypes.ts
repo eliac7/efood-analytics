@@ -118,7 +118,6 @@ export type CostComponentKey =
   | "tips"
   | "priority"
   | "smallOrder"
-  | "recycling"
   | "donation"
   | "coupon"
   | "joker";
@@ -185,7 +184,6 @@ export interface OrderHistoryEntry {
     donation: number | null;
     priority: number | null;
     smallOrder: number | null;
-    recycling: number | null;
     includedTaxes: number | null;
     joker: number | null;
   };

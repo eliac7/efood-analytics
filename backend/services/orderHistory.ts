@@ -40,7 +40,6 @@ export function toOrderHistory(orders: EfoodOrder[]): OrderHistoryEntry[] {
       donation: number(order.csr?.amount),
       priority: number(order.priority_fee),
       smallOrder: number(order.small_order_fee),
-      recycling: number(order.pvc_recycling_taxes),
       includedTaxes: number(order.additional_taxes),
       joker: number(order.joker_discount),
     },

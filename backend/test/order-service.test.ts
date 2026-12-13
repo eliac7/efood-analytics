@@ -7,6 +7,14 @@ import { analyticsOrders } from "./fixtures/orders.js";
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
 const get = vi.mocked(axios.get);
 const page = (orders: unknown[], hasNext: boolean) => ({ data: { status: "ok", data: { orders, hasNext } } });
+const manyOrders = (from: number, count: number) =>
+  Array.from({ length: Math.max(0, count) }, (_, index) => ({ ...analyticsOrders[0], id: from + index + 1 }));
+const offsetOf = (url: unknown) => Number(new URL(String(url)).searchParams.get("offset"));
+/** A history of `total` orders served in pages of at most `size`. */
+const pageAt = (url: unknown, size: number, total: number) => {
+  const offset = offsetOf(url);
+  return page(manyOrders(offset, Math.min(size, total - offset)), offset + size < total);
+};
 
 describe("order history boundary", () => {
   beforeEach(() => { get.mockReset(); });
@@ -18,6 +26,25 @@ describe("order history boundary", () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect(new URL(get.mock.calls[1][0]).searchParams.get("offset")).toBe("2");
     expect(get.mock.calls[0][1]?.timeout).toBe(UPSTREAM_TIMEOUT_MS);
+  });
+  it("downloads full pages in parallel after the first page and keeps their order", async () => {
+    let inFlight = 0;
+    const concurrency: number[] = [];
+    get.mockImplementation(async (url) => {
+      concurrency.push(++inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      inFlight -= 1;
+      return pageAt(url, 100, 250);
+    });
+    const orders = await fetchAllOrders("session");
+    expect(orders.map((o) => o.id)).toEqual(manyOrders(0, 250).map((o) => o.id));
+    expect(concurrency[0]).toBe(1);
+    expect(Math.max(...concurrency)).toBeGreaterThan(1);
+  });
+  it("resumes after a short page so a capped limit cannot skip orders", async () => {
+    get.mockImplementation(async (url) => pageAt(url, offsetOf(url) === 0 ? 100 : 60, 300));
+    const orders = await fetchAllOrders("session");
+    expect(orders.map((o) => o.id)).toEqual(manyOrders(0, 300).map((o) => o.id));
   });
   it("does not return successful partial history on a 404 or a rate limit", async () => {
     for (const status of [404, 429, 503]) {

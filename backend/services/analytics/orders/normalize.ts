@@ -20,10 +20,13 @@ export const getYearFromSubmission = (
   return date ? String(getOrderDateParts(date).year) : "Unknown";
 };
 
+// The history writes the same city with and without a trailing comma.
+const placeName = (value?: string) => value?.replace(/[\s,]+$/, "").trim();
+
 export const getCityFromOrder = (
   order: Pick<EfoodOrder, "delivery_address" | "restaurant">,
 ): string =>
-  order?.delivery_address?.city?.trim() ||
-  order?.delivery_address?.area?.trim() ||
+  placeName(order?.delivery_address?.city) ||
+  placeName(order?.delivery_address?.area) ||
   order?.restaurant?.address?.split(",")[1]?.trim() ||
   "Unknown";

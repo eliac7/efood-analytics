@@ -32,6 +32,7 @@ const PAYMENT_LABELS = new Map([
   ["paypal", "PayPal"],
   ["applepay", "Apple Pay"],
   ["googlepay", "Google Pay"],
+  ["revolutpay", "Revolut Pay"],
   ["unknown", "Άγνωστος τρόπος"],
 ]);
 export const paymentLabel = (value: string) =>
@@ -103,7 +104,6 @@ export function historyToAnalyticsOrder(entry: OrderHistoryEntry): EfoodOrder {
     csr: { amount: a.donation },
     priority_fee: a.priority,
     small_order_fee: a.smallOrder,
-    pvc_recycling_taxes: a.recycling,
     additional_taxes: a.includedTaxes,
     joker_discount: a.joker,
     products: entry.products.map((product) => ({

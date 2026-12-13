@@ -22,7 +22,6 @@ const AMOUNTS = [
   "donation",
   "priority",
   "smallOrder",
-  "recycling",
   "includedTaxes",
   "joker",
 ];

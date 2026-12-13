@@ -7,7 +7,7 @@ const costs = (orders = [costOrder()]) => analyzeOrders(orders).all.costBreakdow
 
 describe("cost analysis", () => {
   it("reconstructs signed product lines, charges, and separate discounts once", () => {
-    const stats = analyzeOrders([costOrder({ price: 13.45, delivery_cost: 2, service_fee: 0.5,
+    const stats = analyzeOrders([costOrder({ price: 13.35, delivery_cost: 2, service_fee: 0.5,
       service_fees: { total: 0.5, current: 0.3, late_night: 0.2 }, tip: 1, bags: { amount: 0.1 },
       priority_fee: 0.5, small_order_fee: 0.5, pvc_recycling_taxes: 0.1, csr: { amount: 1 },
       coupon: { amount: 2 }, joker_discount: 0.25, additional_taxes: 0.1,
@@ -16,10 +16,12 @@ describe("cost analysis", () => {
         { item_code: "discount", quantity: 1, unit_price: -2, is_offer: true, offer_discount: true },
       ],
     })]).all;
-    expect(stats.totalPrice).toBe(13.45);
+    expect(stats.totalPrice).toBe(13.35);
     expect(stats.costBreakdown.components.service.amount).toBe(0.5);
     expect(stats.costBreakdown.components.productLines.amount).toBe(10);
-    expect(stats.costBreakdown.additionalCharges.amount).toBe(5.7);
+    // The recycling fee is part of the product prices, so it is not a charge of its own.
+    expect(stats.costBreakdown.components).not.toHaveProperty("recycling");
+    expect(stats.costBreakdown.additionalCharges.amount).toBe(5.6);
     expect(stats.costBreakdown.includedTaxes.amount).toBe(0.1);
     expect(stats.costBreakdown.reconciliation).toMatchObject({ matchedOrders: 1, absoluteDifference: 0 });
   });
@@ -44,6 +46,15 @@ describe("cost analysis", () => {
     const result = costs([coupon, delivery]);
     expect(result.components.coupon).toMatchObject({ amount: null, coveredOrders: 1 });
     expect(result.reconciliation.unavailableOrders).toBe(2);
+  });
+
+  it("keeps product lines unknown when offer items carry list prices without an offer line", () => {
+    const result = costs([costOrder(), costOrder({ price: 16, products: [
+      { item_code: "a", quantity: 1, unit_price: 10, is_offer: true },
+      { item_code: "b", quantity: 1, unit_price: 9.45, is_offer: true },
+    ] })]);
+    expect(result.components.productLines).toEqual({ amount: null, knownAmount: 10, coveredOrders: 1 });
+    expect(result.reconciliation).toMatchObject({ matchedOrders: 1, mismatchedOrders: 0, unavailableOrders: 1 });
   });
 
   it("supports either service fee alias, but marks conflicting aliases unknown", () => {

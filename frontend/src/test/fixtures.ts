@@ -231,7 +231,6 @@ export function makeTestHistory(totalOrders = 4): OrderHistoryEntry[] {
       donation: null,
       priority: null,
       smallOrder: null,
-      recycling: null,
       includedTaxes: null,
       joker: null,
     },
