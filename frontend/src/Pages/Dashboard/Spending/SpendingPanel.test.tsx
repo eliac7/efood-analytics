@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "../../../test/render";
-import { makeTestTimeline } from "../../../test/fixtures";
+import { makeTestTimeline, testOrders } from "../../../test/fixtures";
 import type { PeriodComparison } from "../../../types";
 import SpendingPanel from "./SpendingPanel";
 
@@ -15,9 +15,19 @@ vi.mock("react-apexcharts", () => ({
 }));
 
 describe("spending panel", () => {
+  it("defaults all years to annual totals and calculates the annual median from orders", () => {
+    const view = render(<SpendingPanel timeline={makeTestTimeline()} history={testOrders.history} year="all" />, { wrapper: MantineProvider });
+    expect(screen.getByLabelText("Ομαδοποίηση δαπάνης")).toHaveValue("years");
+    const table = screen.getByRole("table", { name: "Δαπάνη ανά έτος" });
+    const row = within(table).getByRole("row", { name: /^2025/ });
+    expect(row).toHaveTextContent("32,75");
+    expect(row).toHaveTextContent("16,38");
+    view.rerender(<SpendingPanel timeline={makeTestTimeline()} history={testOrders.history} year="2025" />);
+    expect(screen.getByLabelText("Ομαδοποίηση δαπάνης")).toHaveValue("months");
+  });
   it("updates chronological labels, zero amounts, and weekly series when the year changes", () => {
     const timeline = makeTestTimeline();
-    const view = render(<SpendingPanel timeline={timeline} year="2025" />, {
+    const view = render(<SpendingPanel timeline={timeline} history={testOrders.history} year="2025" />, {
       wrapper: MantineProvider,
     });
     const chart = screen.getByTestId("spending-chart");
@@ -34,8 +44,8 @@ describe("spending panel", () => {
       screen.getByRole("table", { name: "Δαπάνη ανά εβδομάδα" }),
     ).toBeInTheDocument();
     expect(chart).not.toHaveTextContent('03/2025"');
-    view.rerender(<SpendingPanel timeline={timeline} year="2024" />);
-    expect(chart).toHaveTextContent("30/12/2024–31/12/2024");
+    view.rerender(<SpendingPanel timeline={timeline} history={testOrders.history} year="2024" />);
+    expect(chart).toHaveTextContent("12/2024");
     expect(chart).not.toHaveTextContent("/2025");
   });
 
@@ -72,7 +82,7 @@ describe("spending panel", () => {
     timeline.comparisons = timeline.comparisons.map((c) =>
       c.key === "days30" ? comparison : c,
     );
-    renderWithProviders(<SpendingPanel timeline={timeline} year="all" />);
+    renderWithProviders(<SpendingPanel timeline={timeline} history={testOrders.history} year="all" />);
     fireEvent.change(screen.getByLabelText("Περίοδος σύγκρισης"), {
       target: { value: "days30" },
     });
@@ -89,7 +99,7 @@ describe("spending panel", () => {
 
   it("discloses undated amounts and prevents incomplete comparisons from showing a change", () => {
     renderWithProviders(
-      <SpendingPanel timeline={makeTestTimeline()} year="all" />,
+      <SpendingPanel timeline={makeTestTimeline()} history={testOrders.history} year="all" />,
     );
     expect(
       screen.getByRole("alert", { name: "Παραγγελίες εκτός γραφήματος" }),
@@ -115,7 +125,7 @@ describe("spending panel", () => {
     timeline.coverage.from = null;
     timeline.coverage.undatedOrders = 0;
     timeline.coverage.undatedAmount = 0;
-    renderWithProviders(<SpendingPanel timeline={timeline} year="all" />);
+    renderWithProviders(<SpendingPanel timeline={timeline} history={testOrders.history} year="all" />);
     expect(screen.queryByTestId("spending-chart")).not.toBeInTheDocument();
     expect(screen.getByText(/Ενημερώθηκε:/)).toHaveTextContent("2026");
     expect(screen.queryByText(/NaN|Infinity/)).not.toBeInTheDocument();

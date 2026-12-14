@@ -200,7 +200,9 @@ function Dashboard() {
 
           {view && (
             <SpendingPanel
+              key={effectiveSelectedYear ?? "all"}
               timeline={view.timeline}
+              history={view.history}
               year={effectiveSelectedYear ?? "all"}
               scope={view.scope}
             />
