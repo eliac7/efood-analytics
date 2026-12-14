@@ -38,7 +38,6 @@ function Form() {
             </div>
             <div className={styles.chartFooter}>
               <span>Με μια ματιά</span>
-              <span>efood Analytics</span>
             </div>
           </div>
           <div className={styles.receipt}>
@@ -61,11 +60,6 @@ function Form() {
         </div>
         <div className="p-5 md:p-6">
           {user ? <AlreadyLoggedIn /> : <Login />}
-          <p className="mt-6 text-sm leading-relaxed text-(--menu-ink-2)">
-            Το Efood Analytics είναι μια ξεχωριστή υπηρεσία από το e-food.gr.
-            Η συνεδρία και τα στατιστικά αποθηκεύονται τοπικά στον browser σας.
-            Δεν υποστηριζόμαστε από το e-food.gr.
-          </p>
         </div>
       </section>
     </div>

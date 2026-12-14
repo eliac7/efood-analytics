@@ -14,7 +14,7 @@ function LoginFormWithEmail() {
       email: (value) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
           ? null
-          : "Παρακαλώ εισάγετε ένα έγκυρο email",
+          : "Εισήγαγε ένα έγκυρο email",
       password: (value) =>
         value.length >= 6 && value.length <= 128 ? null : "Ο κωδικός πρέπει να έχει 6–128 χαρακτήρες",
     },
@@ -31,7 +31,7 @@ function LoginFormWithEmail() {
         <TextInput
           required
           label="Email"
-          placeholder="Εισάγετε το email σας"
+          placeholder="Εισήγαγε το email σου"
           value={form.values.email}
           onChange={(event) =>
             form.setFieldValue("email", event.currentTarget.value)
@@ -42,7 +42,7 @@ function LoginFormWithEmail() {
         <PasswordInput
           required
           label="Password"
-          placeholder="Εισάγετε τον κωδικό σας"
+          placeholder="Εισήγαγε τον κωδικό σου"
           value={form.values.password}
           onChange={(event) =>
             form.setFieldValue("password", event.currentTarget.value)

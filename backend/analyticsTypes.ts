@@ -1,5 +1,10 @@
 export type CountMap = Record<string, number>;
 
+export interface OrderCategory {
+  vertical: "food" | "supermarket" | "agora" | "darkstores" | null;
+  cuisine: string | null;
+}
+
 export interface EfoodRestaurant {
   id: string | number;
   name?: string;
@@ -170,6 +175,7 @@ export interface OrderHistoryEntry {
     isFavorite?: boolean;
   };
   city: string;
+  category: OrderCategory;
   platform: string;
   payment: string;
   status: string | null;

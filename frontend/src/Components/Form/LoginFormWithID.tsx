@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useForm } from "@mantine/form";
-import { TextInput, Button, Stack, ActionIcon, Tooltip } from "@mantine/core";
+import { TextInput, Button, Stack } from "@mantine/core";
 import { useAuth } from "../../Hooks/Auth/useAuth";
-import { RiInformationLine } from "react-icons/ri";
 import InstructionsMoal from "./InstructionsModal";
 import { SESSION_ID_PATTERN } from "../../utils/bookmarklet";
 
@@ -36,32 +35,30 @@ function LoginFormWithID() {
         })}
       >
         <Stack>
-          <TextInput
-            label="ID"
-            description="Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
-            placeholder="Εισάγετε το ID σας"
-            required
-            {...form.getInputProps("id")}
-            error={form.errors.id}
-            rightSection={
-              <Tooltip
-                label="Πληροφορίες για το πως να αποκτήσετε το ID σας"
-                multiline
-                w={200}
-                withArrow
-                position="left"
+          <div>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label htmlFor="session-id" className="text-sm font-semibold">
+                ID <span aria-hidden="true" className="text-(--menu-red) dark:text-[#ff8979]">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setOpenModal(true)}
+                className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-sm font-medium text-(--menu-ink-2) underline underline-offset-4 hover:text-(--menu-ink) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--menu-red)"
               >
-                <ActionIcon
-                  variant="subtle"
-                  color="tomato"
-                  aria-label="Οδηγίες εύρεσης ID"
-                  onClick={() => setOpenModal(true)}
-                >
-                  <RiInformationLine size={20} />
-                </ActionIcon>
-              </Tooltip>
-            }
-          />
+                Πώς το βρίσκω;
+              </button>
+            </div>
+            <TextInput
+              id="session-id"
+              placeholder="Εισήγαγε το ID σου"
+              required
+              {...form.getInputProps("id")}
+              error={form.errors.id}
+            />
+          </div>
+          <p className="-mt-2 mb-0 text-sm text-(--menu-ink-2)">
+            Εναλλακτικά, επίλεξε σύνδεση με E-mail παραπάνω.
+          </p>
 
           <Button
             loading={loading}

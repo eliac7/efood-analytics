@@ -1,5 +1,6 @@
 import { parseOrderDate } from "./orderDate";
 import type { OrderHistoryEntry } from "../types";
+import { isOrderCategory } from "../../../backend/services/analytics/orders/categories.js";
 
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -35,6 +36,7 @@ function entry(v: unknown): v is OrderHistoryEntry {
       "price",
       "restaurant",
       "city",
+      "category",
       "platform",
       "payment",
       "status",
@@ -76,6 +78,7 @@ function entry(v: unknown): v is OrderHistoryEntry {
       (value) => typeof value === "string",
     ) &&
     nullableText(v.status) &&
+    (v.category === undefined || isOrderCategory(v.category)) &&
     nullableNumber(v.estimatedDeliveryMinutes) &&
     (v.estimatedDeliveryMinutes === null ||
       (v.estimatedDeliveryMinutes as number) >= 0) &&

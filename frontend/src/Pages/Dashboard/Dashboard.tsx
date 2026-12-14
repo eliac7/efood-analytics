@@ -30,6 +30,8 @@ import OrderFiltersPanel from "./History/OrderFiltersPanel";
 import OrderHistoryPanel from "./History/OrderHistoryPanel";
 import LitBoard from "./Board/LitBoard";
 import DetailsPanel from "./Board/DetailsPanel";
+import CategoriesPanel from "./Categories/CategoriesPanel";
+import type { CategoryDimension } from "../../../../backend/services/analytics/orders/categories.js";
 import {
   buildFilteredView,
   EMPTY_ORDER_FILTERS,
@@ -125,6 +127,10 @@ function Dashboard() {
   const showStoreOrders = (restaurant: string) => {
     historyNavigation.current = true;
     setFilters((previous) => ({ ...previous, restaurant }));
+  };
+  const showCategoryOrders = (dimension: CategoryDimension, value: string) => {
+    historyNavigation.current = true;
+    setFilters((previous) => ({ ...previous, [dimension]: value }));
   };
   useEffect(() => {
     if (historyNavigation.current) {
@@ -229,6 +235,7 @@ function Dashboard() {
               onShowOrders={showStoreOrders}
             />
           ) : null}
+          {view ? <CategoriesPanel history={view.history} onShowOrders={showCategoryOrders} /> : null}
           {selectedYearOrders && (
             <CostBreakdownPanel
               data={selectedYearOrders.costBreakdown}

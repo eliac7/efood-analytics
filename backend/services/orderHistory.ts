@@ -5,6 +5,7 @@ import {
   getEstimatedDeliveryTime,
 } from "./analytics/orders/normalize.js";
 import { getProductIdentity } from "./analytics/orders/productStats.js";
+import { getOrderCategory } from "./analytics/orders/categories.js";
 
 const number = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -26,6 +27,7 @@ export function toOrderHistory(orders: EfoodOrder[]): OrderHistoryEntry[] {
       isFavorite: order.is_favorite,
     },
     city: getCityFromOrder(order),
+    category: getOrderCategory(order),
     platform: order.platform?.trim() || "unknown",
     payment: order.payment_type?.trim() || "unknown",
     status: order.status ?? null,

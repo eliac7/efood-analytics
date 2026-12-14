@@ -21,6 +21,8 @@ import {
 } from "../../../utils/ordersAnalytics";
 import styles from "../AnalyticsPanel.module.css";
 import { formatAmount } from "../../../utils/helpers";
+import { categoryOptions } from "../../../utils/categoryAnalytics";
+import { categoryLabel } from "../../../../../backend/services/analytics/orders/categories.js";
 
 export default function OrderFiltersPanel({
   history,
@@ -59,6 +61,8 @@ export default function OrderFiltersPanel({
     appliedFilters.restaurant &&
       stores.find(([id]) => id === appliedFilters.restaurant)?.[1],
     appliedFilters.payment && paymentLabel(appliedFilters.payment),
+    appliedFilters.vertical && categoryLabel("vertical", appliedFilters.vertical),
+    appliedFilters.cuisine && categoryLabel("cuisine", appliedFilters.cuisine),
     appliedFilters.from && `Από ${dateLabel(appliedFilters.from)}`,
     appliedFilters.through && `Έως ${dateLabel(appliedFilters.through)}`,
     appliedFilters.min &&
@@ -175,6 +179,18 @@ export default function OrderFiltersPanel({
                       label: paymentLabel(value),
                     })),
                   ]}
+                />
+                <NativeSelect
+                  label="Είδος αγοράς"
+                  value={draft.vertical}
+                  onChange={(event) => update("vertical", event.currentTarget.value)}
+                  data={[{ value: "", label: "Όλα τα είδη" }, ...categoryOptions(history, "vertical")]}
+                />
+                <NativeSelect
+                  label="Κατηγορία καταστήματος"
+                  value={draft.cuisine}
+                  onChange={(event) => update("cuisine", event.currentTarget.value)}
+                  data={[{ value: "", label: "Όλες οι κατηγορίες" }, ...categoryOptions(history, "cuisine")]}
                 />
                 <TextInput
                   type="date"
