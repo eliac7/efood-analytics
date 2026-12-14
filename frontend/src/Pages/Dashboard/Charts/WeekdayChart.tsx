@@ -1,61 +1,49 @@
 import { useMemo } from "react";
 import ReactApexChart from "react-apexcharts";
-import { useMantineColorScheme } from "@mantine/core";
 import DashboardCard from "../Cards/DashboardCard";
 import { highestCount, NO_DATA } from "../../../utils/helpers";
+import { useChartTheme } from "../chartTheme";
 
 function WeekdayChart({
   data,
   title,
-  color,
 }: {
   data: { [key: string]: number };
   title: string;
-  color: string;
 }) {
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === "dark";
+  const chartTheme = useChartTheme();
 
   const options = useMemo(
     () => ({
       options: {
         xaxis: { categories: Object.keys(data) },
+        colors: [chartTheme.spend],
         dataLabels: {
           enabled: true,
-          style: {
-            colors: ["#2E4053"],
-          },
+          style: { colors: ["#1c1a17"], fontWeight: 700 },
         },
-        tooltip: {
-          enabled: false,
-        },
+        stroke: { colors: [chartTheme.panel], width: 2 },
+        plotOptions: { heatmap: { radius: 4, shadeIntensity: 0.6 } },
+        tooltip: { enabled: false },
         chart: {
-          toolbar: {
-            show: false,
-          },
-          foreColor: isDark ? "#fff" : "#2E4053",
+          toolbar: { show: false },
+          foreColor: chartTheme.ink2,
+          fontFamily: chartTheme.fontFamily,
         },
       },
       series: [
         {
           name: "Παραγγελίες",
-          data: Object.keys(data).map((key) => {
-            return {
-              x: key,
-              y: data[key],
-            };
-          }),
+          data: Object.keys(data).map((key) => ({ x: key, y: data[key] })),
         },
       ],
     }),
-    [data, isDark],
+    [data, chartTheme],
   );
 
   return (
     <DashboardCard
       title={title}
-      hover={false}
-      color={color}
       value={
         highestCount(data) ? (
           <ReactApexChart

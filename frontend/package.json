@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
+    "@fontsource-variable/commissioner": "^5.3.1",
+    "@fontsource/fira-sans-extra-condensed": "^5.3.1",
     "@mantine/carousel": "^9.1.1",
     "@mantine/core": "^9.1.1",
     "@mantine/form": "^9.1.1",

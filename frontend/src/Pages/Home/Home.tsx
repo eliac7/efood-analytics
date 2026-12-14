@@ -1,13 +1,12 @@
-import Form from "../../Components/Form/Form.jsx";
+import Form from "../../Components/Form/Form";
 import DefaultLayout from "../../Layouts/DefaultLayout/DefaultLayout";
-import { Container } from "@mantine/core";
 
 function Home() {
   return (
     <DefaultLayout>
-      <Container size="xl" h={650} w="100%" className="flex justify-center">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 items-center py-8 sm:py-12">
         <Form />
-      </Container>
+      </div>
     </DefaultLayout>
   );
 }

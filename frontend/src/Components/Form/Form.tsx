@@ -1,54 +1,68 @@
 import { useAuth } from "../../Hooks/Auth/useAuth";
+import { useSessionReceiver } from "../../Hooks/Auth/useSessionReceiver";
 import AlreadyLoggedIn from "./AlreadyLoggedIn";
 import Login from "./Login";
-import logo from "../../Assets/Images/efood-analytics-logo.png";
-import { Link } from "react-router";
-import FormBackground from "./FormBackground";
-import { Flex } from "@mantine/core";
+import styles from "./HomeIllustration.module.css";
 
 function Form() {
-  const { user } = useAuth();
+  const { user, loginWithSessionId } = useAuth();
+  useSessionReceiver(loginWithSessionId);
 
   return (
-    <>
-      <Flex
-        justify="center"
-        direction="column"
-        align="center"
-        gap={20}
-        className="h-full w-full md:p-5 bg-ebony-clay-900 rounded-xl relative overflow-hidden shadow-2xl"
+    <div className="grid w-full items-center gap-8 md:grid-cols-[1fr_0.85fr] md:gap-16">
+      <section
+        aria-labelledby="home-title"
+        className="text-(--menu-ink)"
       >
-        <FormBackground />
-        <Flex justify="center" align="start" className="w-full h-full z-10">
-          <Link to="/">
-            <img
-              src={logo}
-              alt="logo"
-              className="h-full xs: max-w-48 md:max-w-60 mr-2 object-contain shadow-[-10px_10px_0px_0px_#ff4c4c,-15px_15px_0px_0px_#ff7f7f,-20px_20px_0px_0px_#ff9999,-25px_25px_0px_0px_#ffcccc] bg-white rounded-xl"
-            />
-          </Link>
-        </Flex>
-        <Flex
-          justify="center"
-          align="center"
-          className="w-[95%] md:w-1/2 h-1/2 bg-mid-gray-700 rounded-xl shadow-2xl p-5"
-        >
+        <div>
+          <h1
+            id="home-title"
+            className="m-0 max-w-[16ch] text-balance text-4xl leading-tight font-semibold sm:text-5xl"
+          >
+            Πόσα έχεις ξοδέψει στο e-food;
+          </h1>
+          <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-(--menu-ink-2)">
+            {user
+              ? "Δες τη συνολική σου δαπάνη, τα αγαπημένα σου μαγαζιά και πώς αλλάζουν οι παραγγελίες σου με τον χρόνο."
+              : "Σύνδεσε τον λογαριασμό σου και δες τη συνολική σου δαπάνη, τα αγαπημένα σου μαγαζιά και τις παραγγελίες σου με τον χρόνο."}
+          </p>
+        </div>
+        <div className={styles.scene} aria-hidden="true">
+          <div className={styles.chart}>
+            <div className={styles.chartHeader}>
+              <span>Οι παραγγελίες σου</span>
+              <span className={styles.chartDot} />
+            </div>
+            <div className={styles.chartLines}>
+              <span /><span /><span /><span /><span /><span /><span />
+            </div>
+            <div className={styles.chartFooter}>
+              <span>Με μια ματιά</span>
+            </div>
+          </div>
+          <div className={styles.receipt}>
+            <span className={styles.receiptIcon}>€</span>
+            <span className={styles.receiptTitle}>Η δική σου<br />ιστορία</span>
+            <span className={styles.receiptRule} />
+            <span className={styles.receiptLine} />
+            <span className={styles.receiptLineShort} />
+            <span className={styles.receiptLine} />
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-label={user ? "Τα στατιστικά σου" : "Σύνδεση"}
+        className="overflow-hidden rounded-2xl border border-(--menu-panel-line) bg-(--menu-panel)"
+      >
+        <div className="border-b border-(--menu-panel-line) px-6 py-4 text-lg font-semibold text-(--menu-ink)">
+          {user ? "Τα στατιστικά σου" : "Σύνδεση"}
+        </div>
+        <div className="p-5 md:p-6">
           {user ? <AlreadyLoggedIn /> : <Login />}
-        </Flex>
-        <Flex
-          justify="center"
-          align="center"
-          className="w-full h-full z-10 p-5"
-        >
-          <h6 className="text-gray-500 text-center">
-            Το Efood Analytics είναι μια ξεχωριστή υπηρεσία από το e-food.gr.
-            Η συνεδρία και τα στατιστικά αποθηκεύονται τοπικά στον browser σας.
-            Δεν υποστηριζόμαστε από το
-            e-food.gr.
-          </h6>
-        </Flex>
-      </Flex>
-    </>
+        </div>
+      </section>
+    </div>
   );
 }
 
