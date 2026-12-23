@@ -7,7 +7,6 @@ import {
   Stack,
   Table,
   Text,
-  Title,
 } from "@mantine/core";
 import type {
   CostAmount,
@@ -17,6 +16,7 @@ import type {
 import { CHARGE_COLORS, CHARGE_KEYS, COST_LABELS } from "../../../utils/costs";
 import { formatAmount, NO_DATA } from "../../../utils/helpers";
 import styles from "../AnalyticsPanel.module.css";
+import PanelStrip from "../PanelStrip";
 
 function AmountValue({
   value,
@@ -82,24 +82,19 @@ export default function CostBreakdownPanel({
     <Card
       component="section"
       aria-label="Ανάλυση κόστους"
-      shadow="sm"
-      radius="md"
-      p="lg"
-      my="md"
+      withBorder
+      padding="lg"
       className={styles.panel}
       bg="var(--analytics-panel-bg)"
     >
+      <PanelStrip title="Ανάλυση κόστους">
+        <Badge>
+          {totalOrders} {totalOrders === 1 ? "παραγγελία" : "παραγγελίες"}
+        </Badge>
+      </PanelStrip>
       <Stack gap="md">
         <div>
-          <Group justify="space-between" gap="xs">
-            <Title order={2} size="h3">
-              Ανάλυση κόστους
-            </Title>
-            <Badge variant="light">
-              {totalOrders} {totalOrders === 1 ? "παραγγελία" : "παραγγελίες"}
-            </Badge>
-          </Group>
-          <Text size="sm" c="dimmed" mt="xs">
+          <Text size="sm" c="dimmed">
             Πού πήγαν τα χρήματά σου. Όλα τα ποσά μετρούν ήδη στο σύνολο.
           </Text>
         </div>

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Button, Tooltip, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, Tooltip } from "@mantine/core";
 import { UserContext } from "../../../Services/UserContext/UserContext";
 import { FiRefreshCcw } from "react-icons/fi";
 import { useMediaQuery } from "@mantine/hooks";
@@ -18,8 +18,6 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
     : 0;
   const isRefreshAllowed = remainingMs === 0;
   const timeLeft = Math.ceil(remainingMs / (60 * 1000));
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === "dark";
 
   const mediaQuery = useMediaQuery("(max-width: 430px)");
 
@@ -51,13 +49,13 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
       <Tooltip
         label={
           isRefreshAllowed ? (
-            <span className={`${!isDark ? 'text-white' : 'text-gray-900'} text-center`}>
+            <span className="text-center">
               Ανανέωση παραγγελιών{" "}
             </span>
           ) : (
-            <span className={`${!isDark ? 'text-white' : 'text-gray-900'} text-center`}>
+            <span className="text-center">
               Μπορείτε να ανανεώσετε τις παραγγελίες σας σε{" "}
-              <span className="text-red-500">{timeLeft}</span> λεπτά
+              <b>{timeLeft}</b> λεπτά
             </span>
           )
         }
@@ -67,22 +65,17 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
         multiline={mediaQuery ? true : false}
       >
         <div>
-          <Button
+          <ActionIcon
             aria-label="Ανανέωση παραγγελιών"
             onClick={handleRefresh}
             disabled={!isRefreshAllowed || isRefreshing}
             loading={isRefreshing}
-            color="orange"
-            variant="outline"
-            size="md"
-            style={{
-              backgroundColor: isDark
-                ? "rgba(255, 255, 255, 0.1)"
-                : "rgba(0, 0, 0, 0.05)"
-            }}
+            variant="default"
+            size={36}
+            radius="md"
           >
-            <FiRefreshCcw size={20} />
-          </Button>
+            <FiRefreshCcw size={18} />
+          </ActionIcon>
         </div>
       </Tooltip>
     </>

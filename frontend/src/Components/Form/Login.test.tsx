@@ -36,27 +36,27 @@ describe("login UI", () => {
     const user = userEvent.setup();
     renderWithProviders(<Login />);
 
-    expect(screen.getByPlaceholderText("Εισάγετε το ID σας")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Εισήγαγε το ID σου")).toBeInTheDocument();
 
     await user.click(screen.getByLabelText("E-mail"));
 
-    expect(await screen.findByPlaceholderText("Εισάγετε το email σας")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Εισάγετε τον κωδικό σας")).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText("Εισήγαγε το email σου")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Εισήγαγε τον κωδικό σου")).toBeInTheDocument();
   });
 
   it("validates email form input and submits valid credentials", async () => {
     const user = userEvent.setup();
     renderWithProviders(<LoginFormWithEmail />);
 
-    await user.type(screen.getByPlaceholderText("Εισάγετε το email σας"), "bad-email");
-    await user.type(screen.getByPlaceholderText("Εισάγετε τον κωδικό σας"), "secret");
+    await user.type(screen.getByPlaceholderText("Εισήγαγε το email σου"), "bad-email");
+    await user.type(screen.getByPlaceholderText("Εισήγαγε τον κωδικό σου"), "secret");
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     expect(login).not.toHaveBeenCalled();
-    expect(await screen.findByText("Παρακαλώ εισάγετε ένα έγκυρο email")).toBeInTheDocument();
+    expect(await screen.findByText("Εισήγαγε ένα έγκυρο email")).toBeInTheDocument();
 
-    await user.clear(screen.getByPlaceholderText("Εισάγετε το email σας"));
-    await user.type(screen.getByPlaceholderText("Εισάγετε το email σας"), "user@example.com");
+    await user.clear(screen.getByPlaceholderText("Εισήγαγε το email σου"));
+    await user.type(screen.getByPlaceholderText("Εισήγαγε το email σου"), "user@example.com");
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     await waitFor(() => {
@@ -68,23 +68,43 @@ describe("login UI", () => {
     const user = userEvent.setup();
     renderWithProviders(<LoginFormWithID />);
 
-    await user.type(screen.getByPlaceholderText("Εισάγετε το ID σας"), "bad");
+    await user.type(screen.getByPlaceholderText("Εισήγαγε το ID σου"), "bad");
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     expect(loginWithSessionId).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(
-        screen.getAllByText("Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX")
-      ).toHaveLength(2);
+        screen.getByText("Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX")
+      ).toBeInTheDocument();
     });
 
-    await user.clear(screen.getByPlaceholderText("Εισάγετε το ID σας"));
-    await user.type(screen.getByPlaceholderText("Εισάγετε το ID σας"), testUser.session_id);
+    await user.clear(screen.getByPlaceholderText("Εισήγαγε το ID σου"));
+    await user.type(screen.getByPlaceholderText("Εισήγαγε το ID σου"), testUser.session_id);
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     await waitFor(() => {
       expect(loginWithSessionId).toHaveBeenCalledWith(testUser.session_id);
     });
+  });
+
+  it("offers the bookmark button for this site, with the console command as the fallback", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LoginFormWithID />);
+    await user.click(screen.getByRole("button", { name: "Πώς το βρίσκω;" }));
+
+    const bookmark = await screen.findByRole("link", { name: "Efood Analytics" });
+    const code = decodeURIComponent(bookmark.getAttribute("href") ?? "");
+    expect(code.startsWith("javascript:")).toBe(true);
+    expect(code).toContain(JSON.stringify(window.location.origin));
+    const carousel = bookmark.closest(".mantine-Carousel-viewport");
+    expect(carousel).not.toBeNull();
+    const cancelDrag = (event: Event) => event.preventDefault();
+    carousel!.addEventListener("dragstart", cancelDrag);
+    const drag = new Event("dragstart", { bubbles: true, cancelable: true });
+    expect(bookmark.dispatchEvent(drag)).toBe(true);
+    carousel!.removeEventListener("dragstart", cancelDrag);
+    expect(screen.getByText(/userSid\[\^0-9a-f\]/)).toBeInTheDocument();
+    expect(screen.queryByText("window.app.userSid")).not.toBeInTheDocument();
   });
 
   it("renders logged-in state with dashboard link", () => {

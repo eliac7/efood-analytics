@@ -1,0 +1,70 @@
+.scene {
+  position: relative;
+  height: 224px;
+  margin-top: 40px;
+  overflow: hidden;
+  border: 1px solid var(--menu-panel-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--menu-panel) 92%, var(--menu-red));
+}
+
+.chart {
+  position: absolute;
+  inset: 28px 112px 28px 24px;
+  padding: 20px;
+  border: 1px solid var(--menu-panel-line);
+  border-radius: 12px;
+  background: var(--menu-panel);
+  box-shadow: 0 12px 24px -16px rgb(0 0 0 / 25%);
+}
+
+.chartHeader, .chartFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--menu-ink-2);
+  font-size: 0.7rem;
+}
+
+.chartHeader { color: var(--menu-ink); font-size: 0.8rem; font-weight: 600; }
+.chartDot { width: 8px; height: 8px; border-radius: 50%; background: var(--menu-red); }
+.chartLines { display: flex; height: 72px; align-items: end; gap: 8px; padding-top: 12px; border-bottom: 1px solid var(--menu-panel-line); }
+.chartLines span { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--menu-red) 40%, var(--menu-panel)); }
+.chartLines span:nth-child(1) { height: 35%; }
+.chartLines span:nth-child(2) { height: 62%; }
+.chartLines span:nth-child(3) { height: 45%; }
+.chartLines span:nth-child(4) { height: 78%; }
+.chartLines span:nth-child(5) { height: 55%; }
+.chartLines span:nth-child(6) { height: 90%; background: var(--menu-red); }
+.chartLines span:nth-child(7) { height: 66%; }
+.chartFooter { margin-top: 12px; }
+
+.receipt {
+  position: absolute;
+  top: 44px;
+  right: 24px;
+  display: flex;
+  width: 128px;
+  min-height: 152px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--menu-red);
+  color: #fff;
+  box-shadow: 0 12px 24px -12px rgb(0 0 0 / 35%);
+  transform: rotate(4deg);
+}
+.receiptIcon { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid rgb(255 255 255 / 55%); border-radius: 50%; font-weight: 600; }
+.receiptTitle { margin-top: 12px; font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
+.receiptRule { width: 100%; margin-top: 12px; border-top: 1px dashed rgb(255 255 255 / 45%); }
+.receiptLine, .receiptLineShort { height: 3px; margin-top: 8px; border-radius: 2px; background: rgb(255 255 255 / 50%); }
+.receiptLine { width: 80%; }
+.receiptLineShort { width: 55%; }
+@media (max-width: 40em) {
+  .scene { height: 200px; margin-top: 28px; }
+  .chart { inset: 20px 88px 20px 16px; padding: 16px; }
+  .receipt { right: 16px; width: 112px; }
+  .chartFooter span:last-child { display: none; }
+}

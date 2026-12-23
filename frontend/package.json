@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
+    "@fontsource-variable/commissioner": "^5.3.1",
+    "@fontsource/fira-sans-extra-condensed": "^5.3.1",
     "@mantine/carousel": "^9.1.1",
     "@mantine/core": "^9.1.1",
     "@mantine/form": "^9.1.1",
@@ -64,5 +66,8 @@
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.10",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "minimatch@^10": "^11.0.8"
   }
 }

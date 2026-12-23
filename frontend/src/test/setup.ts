@@ -32,4 +32,10 @@ Object.defineProperty(window, "ResizeObserver", {
   value: ResizeObserverMock,
 });
 
+// The carousel of the login instructions observes its slides.
+Object.defineProperty(window, "IntersectionObserver", {
+  writable: true,
+  value: ResizeObserverMock,
+});
+
 Element.prototype.scrollIntoView = vi.fn();

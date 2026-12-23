@@ -1,18 +1,44 @@
+/* A backlit menu panel: warm face, a tomato strip that names it. */
 .panel {
-  --analytics-panel-bg: var(--mantine-color-blue-0);
+  --analytics-panel-bg: var(--menu-panel);
   min-width: 0;
+  overflow: hidden;
+  border-color: var(--menu-panel-line);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
-.panel,
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: calc(var(--card-padding, 1rem) * -1) calc(var(--card-padding, 1rem) * -1)
+    var(--mantine-spacing-md);
+  padding: 16px var(--card-padding, 1rem);
+  border-bottom: 1px solid var(--menu-panel-line);
+  background: transparent;
+  color: var(--menu-ink);
+}
+
+.stripTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+
+.strip :global(.mantine-Badge-root) {
+  background: transparent;
+  color: var(--menu-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
 .details {
-  --mantine-color-dimmed: var(--mantine-color-gray-7);
-}
-
-:global([data-mantine-color-scheme="dark"]) .panel {
-  --analytics-panel-bg: var(--mantine-color-dark-6);
-}
-
-:global([data-mantine-color-scheme="dark"]) .panel,
-:global([data-mantine-color-scheme="dark"]) .details {
-  --mantine-color-dimmed: var(--mantine-color-gray-4);
+  --mantine-color-dimmed: var(--menu-ink-2);
 }

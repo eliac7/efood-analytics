@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Radio, Flex, Group, CheckIcon } from "@mantine/core";
+import { SegmentedControl, Stack, Text } from "@mantine/core";
 import { useAuth } from "../../Hooks/Auth/useAuth";
 import Loading from "../Loading/Loading";
 import LoginFormWithEmail from "./LoginFormWithEmail";
 import LoginFormWithID from "./LoginFormWithID";
+import { FiLock } from "react-icons/fi";
 
 function Login() {
   const { loading } = useAuth();
@@ -11,47 +12,39 @@ function Login() {
     "email" | "userid"
   >("userid");
 
-  const handleLoginOptionChange = (value: string) => {
-    setSelectedLoginOption(value as "email" | "userid");
-  };
-
   return (
     <>
       <Loading isLoading={loading} variant="login" />
-      <Flex justify="center" direction="column" w={"100%"}>
-        <Radio.Group
-          name="selectedLoginOption"
-          label="Επιλέξτε τον τρόπο σύνδεσης"
-          labelProps={{ style: { color: "white" } }}
-          withAsterisk
-          value={selectedLoginOption}
-          onChange={(value: string) => handleLoginOptionChange(value)}
-          className="w-full"
-        >
-          <Group justify="center" mt="xs">
-            <Radio
-              value="email"
-              label="E-mail"
-              checked={selectedLoginOption === "email"}
-              className="text-white"
-              icon={CheckIcon}
-            />
-            <Radio
-              value="userid"
-              checked={selectedLoginOption === "userid"}
-              label="ID"
-              className="text-white"
-              icon={CheckIcon}
-            />
-          </Group>
-        </Radio.Group>
+      <Stack gap="md">
+        <div>
+          <Text id="login-method" size="sm" fw={600} mb={6}>
+            Επίλεξε τρόπο σύνδεσης
+          </Text>
+          <SegmentedControl
+            aria-labelledby="login-method"
+            fullWidth
+            color="tomato"
+            value={selectedLoginOption}
+            onChange={(value) =>
+              setSelectedLoginOption(value as "email" | "userid")
+            }
+            data={[
+              { value: "userid", label: "ID" },
+              { value: "email", label: "E-mail" },
+            ]}
+          />
+        </div>
 
         {selectedLoginOption === "email" ? (
           <LoginFormWithEmail />
         ) : (
           <LoginFormWithID />
         )}
-      </Flex>
+        <p className="m-0 flex items-start gap-2 text-sm leading-relaxed text-(--menu-ink-2)">
+          <FiLock aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
+          <span>Η συνεδρία και τα στατιστικά σου αποθηκεύονται στον browser σου.</span>
+        </p>
+      </Stack>
     </>
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useForm } from "@mantine/form";
-import { TextInput, Button, Stack, Tooltip } from "@mantine/core";
+import { TextInput, Button, Stack } from "@mantine/core";
 import { useAuth } from "../../Hooks/Auth/useAuth";
-import { RiInformationLine } from "react-icons/ri";
 import InstructionsMoal from "./InstructionsModal";
+import { SESSION_ID_PATTERN } from "../../utils/bookmarklet";
 
 function LoginFormWithID() {
   const { loginWithSessionId, loading } = useAuth();
@@ -18,11 +18,7 @@ function LoginFormWithID() {
         value = value.replace(/\s/g, "").replace(/['"]+/g, "");
 
         if (!value) return "Το ID είναι υποχρεωτικό";
-        if (
-          !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(
-            value
-          )
-        ) {
+        if (!SESSION_ID_PATTERN.test(value)) {
           return "Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX";
         }
         return null;
@@ -39,41 +35,39 @@ function LoginFormWithID() {
         })}
       >
         <Stack>
-          <TextInput
-            label="ID"
-            labelProps={{ style: { color: "white" } }}
-            description="Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
-            placeholder="Εισάγετε το ID σας"
-            required
-            {...form.getInputProps("id")}
-            error={form.errors.id}
-            rightSection={
-              <Tooltip
-                label="Πληροφορίες για το πως να αποκτήσετε το ID σας"
-                multiline
-                w={200}
-                withArrow
-                position="right"
+          <div>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label htmlFor="session-id" className="text-sm font-semibold">
+                ID <span aria-hidden="true" className="text-(--menu-red) dark:text-[#ff8979]">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setOpenModal(true)}
+                className="cursor-pointer rounded-sm border-0 bg-transparent p-0 text-sm font-medium text-(--menu-ink-2) underline underline-offset-4 hover:text-(--menu-ink) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--menu-red)"
               >
-                <div className="animate-pulse flex items-center justify-center cursor-pointer">
-                  <RiInformationLine
-                    size="20"
-                    fill="currentColor"
-                    onClick={() => setOpenModal(true)}
-                  />
-                </div>
-              </Tooltip>
-            }
-          />
+                Πώς το βρίσκω;
+              </button>
+            </div>
+            <TextInput
+              id="session-id"
+              placeholder="Εισήγαγε το ID σου"
+              required
+              {...form.getInputProps("id")}
+              error={form.errors.id}
+            />
+          </div>
+          <p className="-mt-2 mb-0 text-sm text-(--menu-ink-2)">
+            Εναλλακτικά, επίλεξε σύνδεση με E-mail παραπάνω.
+          </p>
 
           <Button
             loading={loading}
             disabled={loading}
             type="submit"
-            color="blue"
-            variant="outline"
-            radius="lg"
-            className="w-full md:w-1/2 mx-auto my-5"
+            color="tomato"
+            size="md"
+            fullWidth
+            mt="xs"
           >
             Σύνδεση
           </Button>

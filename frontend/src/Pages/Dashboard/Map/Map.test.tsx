@@ -16,7 +16,8 @@ const { map, openPopup, tileEvents } = vi.hoisted(() => ({
     on: vi.fn(),
     off: vi.fn(),
     getZoom: vi.fn(() => 14),
-    getContainer: vi.fn(() => ({ focus: vi.fn() })),
+    getContainer: vi.fn(() => document.createElement("div")),
+    scrollWheelZoom: { enable: vi.fn(), disable: vi.fn() },
   },
   openPopup: vi.fn(),
   tileEvents: { error: () => {} },
@@ -92,6 +93,7 @@ describe("store map", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_APP_MAPBOX_TOKEN", "test-map-token");
     map.getZoom.mockReturnValue(14);
+    map.getContainer.mockReturnValue(document.createElement("div"));
   });
   afterEach(() => vi.unstubAllEnvs());
   const restaurants = buildStoreRows(
@@ -137,6 +139,16 @@ describe("store map", () => {
     onSelect: vi.fn(),
     onShowOrders: vi.fn(),
   };
+
+  it("returns wheel scrolling to the page when the modifier is released", () => {
+    renderWithProviders(<Map {...base} />);
+    const container = map.getContainer();
+    fireEvent.wheel(container, { ctrlKey: true });
+    expect(map.scrollWheelZoom.enable).toHaveBeenCalled();
+    map.scrollWheelZoom.disable.mockClear();
+    fireEvent.wheel(container);
+    expect(map.scrollWheelZoom.disable).toHaveBeenCalled();
+  });
 
   it("caps the overview zoom, groups coincident stores, and uses shares including unmapped spending", () => {
     renderWithProviders(<Map {...base} />);
