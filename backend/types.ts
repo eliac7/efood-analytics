@@ -73,5 +73,6 @@ export interface HttpErrorLike {
   response?: {
     status?: number;
     headers?: Record<string, string | number | undefined>;
+    data?: unknown;
   };
 }

@@ -8,6 +8,45 @@ export function toHttpError(err: unknown): HttpErrorLike {
   return err as HttpErrorLike;
 }
 
+function getHeader(headers: unknown, name: string): unknown {
+  if (!headers || typeof headers !== "object") return undefined;
+  const record = headers as Record<string, unknown>;
+  return record[name] ?? record[name.toLowerCase()];
+}
+
+function describeUpstreamError(err: unknown): Record<string, unknown> {
+  const error = toHttpError(err);
+  const response = error.response;
+  const data = response?.data;
+  let upstream: unknown;
+
+  if (typeof data === "string") {
+    upstream = data.replace(/\s+/g, " ").trim().slice(0, 200);
+  } else if (data && typeof data === "object" && !Array.isArray(data)) {
+    const record = data as Record<string, unknown>;
+    upstream = {
+      status: record.status,
+      error_code: record.error_code,
+      message: typeof record.message === "string" ? record.message.slice(0, 200) : undefined,
+    };
+  }
+
+  return {
+    status: response?.status ?? error.status,
+    code: error.code,
+    location: getHeader(response?.headers, "location"),
+    contentType: getHeader(response?.headers, "content-type"),
+    upstream,
+  };
+}
+
+/**
+ * Log safe upstream failure metadata without request credentials or config.
+ */
+export function logUpstreamError(context: string, err: unknown): void {
+  console.error(`[${context}] upstream request failed`, describeUpstreamError(err));
+}
+
 /**
  * Creates a safe error message for client responses
  * In production, sensitive error details are hidden
@@ -71,6 +110,7 @@ export function handleRateLimitError(
  */
 export const errorMiddleware: ErrorRequestHandler = (err, req, res, next) => {
   if (res.headersSent) { next(err); return; }
+  logUpstreamError("unhandled", err);
   const rateLimit = handleRateLimitError(err);
   
   if (rateLimit.isRateLimited) {

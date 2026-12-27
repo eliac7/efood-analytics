@@ -12,6 +12,7 @@ import {
   handleRateLimitError,
   toHttpError,
   getRetryAfterSeconds,
+  logUpstreamError,
 } from "../../utils/errorHandler.js";
 import type { OrderService } from "../../types.js";
 import { normalizeOrders } from "../../services/orderValidation.js";
@@ -54,6 +55,7 @@ async function handleGetOrders(
       message: "Οι παραγγελίες ανακτήθηκαν επιτυχώς",
     });
   } catch (err) {
+    logUpstreamError("orders", err);
     const rateLimit = handleRateLimitError(err);
     if (rateLimit.isRateLimited) {
         res.setHeader("Retry-After", getRetryAfterSeconds(toHttpError(err).response?.headers?.["retry-after"]));

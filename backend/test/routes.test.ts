@@ -22,7 +22,10 @@ function createTestApp({
 
 describe("api routes", () => {
   it("returns health status", async () => {
-    await request(createApp()).get("/api/health").expect(200, { status: "ok" });
+    await request(createApp()).get("/api/health").expect(200).expect((res) => {
+      expect(res.body.status).toBe("ok");
+      expect(res.body).toHaveProperty("commit");
+    });
   });
 
   it("returns 404 for unknown endpoints", async () => {

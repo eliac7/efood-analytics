@@ -16,6 +16,7 @@ import {
   handleRateLimitError,
   getRetryAfterSeconds,
   toHttpError,
+  logUpstreamError,
 } from "../../utils/errorHandler.js";
 import type { AuthService } from "../../types.js";
 import { UpstreamError } from "../../utils/upstreamError.js";
@@ -72,6 +73,7 @@ async function handleLoginWithEmail(
     if (!isRecord(response)) throw new UpstreamError("Το efood επέστρεψε μη έγκυρη απόκριση σύνδεσης.");
 
     if (response?.status === "error") {
+      console.warn("[login] e-food rejected login", { error_code: response.error_code });
       return res.status(401).json({ message: typeof response.message === "string" ? response.message : "Η σύνδεση απέτυχε." });
     }
 
@@ -93,6 +95,7 @@ async function handleLoginWithEmail(
         : "Η σύνδεση ολοκληρώθηκε επιτυχώς",
     });
   } catch (err) {
+    logUpstreamError("login", err);
     // Handle rate limiting
     const rateLimit = handleRateLimitError(err);
     if (rateLimit.isRateLimited) {
@@ -155,6 +158,7 @@ async function handleLoginWithSessionId(
       message: response.message || "Η συνεδρία επαληθεύτηκε επιτυχώς",
     });
   } catch (err) {
+    logUpstreamError("login/session", err);
     const rateLimit = handleRateLimitError(err);
     if (rateLimit.isRateLimited) {
         res.setHeader("Retry-After", getRetryAfterSeconds(toHttpError(err).response?.headers?.["retry-after"]));
