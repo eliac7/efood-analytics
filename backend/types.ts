@@ -15,17 +15,19 @@ export interface OrderService {
 export type LoginResponse =
   | {
       status?: "ok";
-      message: string;
+      message?: string;
       data: {
-        session_id: string;
+        session_id?: string;
         user: {
-          first_name_in_vocative: string;
+          first_name_in_vocative?: string;
+          first_name?: string;
         };
       };
     }
   | {
       status: "error";
       message: string;
+      error_code?: string;
       data?: never;
     };
 
@@ -34,7 +36,8 @@ export type SessionValidationResponse =
       status?: "ok";
       message?: string;
       data: {
-        first_name_in_vocative: string;
+        first_name_in_vocative?: string;
+        first_name?: string;
       };
     }
   | {

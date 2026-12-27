@@ -32,6 +32,14 @@ interface LoginWithSessionBody {
   session_id?: unknown;
 }
 
+function getFirstName(user: Record<string, unknown>): string | undefined {
+  for (const key of ["first_name_in_vocative", "first_name"] as const) {
+    const value = user[key];
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return undefined;
+}
+
 /**
  * POST /api/login
  * Login with email and password
@@ -67,15 +75,22 @@ async function handleLoginWithEmail(
       return res.status(401).json({ message: typeof response.message === "string" ? response.message : "Η σύνδεση απέτυχε." });
     }
 
-      if ((response.status !== undefined && response.status !== "ok") || !isRecord(response.data) || !isValidSessionId(response.data.session_id) ||
-          !isRecord(response.data.user) || typeof response.data.user.first_name_in_vocative !== "string") {
+      const data = isRecord(response.data) ? response.data : undefined;
+      const user = data && isRecord(data.user) ? data.user : undefined;
+      const sessionId = data?.session_id;
+      const firstName = user ? getFirstName(user) : undefined;
+
+      if ((response.status !== undefined && response.status !== "ok") || !data || !isValidSessionId(sessionId) ||
+          !user || !firstName) {
         throw new UpstreamError("Το efood επέστρεψε μη έγκυρα στοιχεία σύνδεσης.");
       }
 
     return res.status(200).json({
-      session_id: response.data.session_id,
-      name: response.data.user.first_name_in_vocative,
-      message: response.message,
+      session_id: sessionId,
+      name: firstName,
+      message: typeof response.message === "string" && response.message.trim()
+        ? response.message
+        : "Η σύνδεση ολοκληρώθηκε επιτυχώς",
     });
   } catch (err) {
     // Handle rate limiting
@@ -127,13 +142,16 @@ async function handleLoginWithSessionId(
       return res.status(401).json({ message: typeof response.message === "string" ? response.message : "Η συνεδρία δεν είναι έγκυρη." });
     }
 
-      if ((response.status !== undefined && response.status !== "ok") || !isRecord(response.data) || typeof response.data.first_name_in_vocative !== "string") {
+      const data = isRecord(response.data) ? response.data : undefined;
+      const firstName = data ? getFirstName(data) : undefined;
+
+      if ((response.status !== undefined && response.status !== "ok") || !data || !firstName) {
         throw new UpstreamError("Το efood επέστρεψε μη έγκυρα στοιχεία συνεδρίας.");
       }
 
     return res.status(200).json({
       session_id,
-      name: response.data.first_name_in_vocative,
+      name: firstName,
       message: response.message || "Η συνεδρία επαληθεύτηκε επιτυχώς",
     });
   } catch (err) {

@@ -80,6 +80,30 @@ describe("login routes", () => {
     expect(authService.loginWithCredentials).toHaveBeenCalledWith("user@example.com", "secret");
   });
 
+  it("maps new e-food login responses that use first_name and omit the message", async () => {
+    const authService = {
+      loginWithCredentials: vi.fn().mockResolvedValue({
+        status: "ok",
+        data: {
+          session_id: validSessionId,
+          user: { first_name: "Ilias" },
+        },
+      }),
+      validateSession: vi.fn(),
+    };
+
+    const response = await request(createTestApp({ authService }))
+      .post("/api/login")
+      .send({ email: "user@example.com", password: "secret" })
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      session_id: validSessionId,
+      name: "Ilias",
+    });
+    expect(typeof response.body.message).toBe("string");
+  });
+
   it("maps e-food credential errors and rate limits", async () => {
     const authErrorApp = createTestApp({
       authService: {
