@@ -1,5 +1,6 @@
 import axios from "axios";
 import http2 from "node:http2";
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { BROWSER_USER_AGENT, DEFAULT_HEADERS, LOGIN_HEADERS } from "./authService.js";
 
@@ -9,6 +10,8 @@ const LOGIN_URL = `${API_ORIGIN}/api/v1/user/login`;
 const PROBE_TIMEOUT_MS = 8000;
 const GAP_BETWEEN_CASES_MS = 300;
 const BODY_SNIPPET_LENGTH = 300;
+
+export type ProbeTransport = "http1" | "http2" | "curl";
 
 export type ProbeVerdict =
   | "json"
@@ -34,7 +37,7 @@ export interface ProbeResult {
   note: string;
   verb: "GET" | "POST";
   url: string;
-  transport: "http1" | "http2";
+  transport: ProbeTransport;
   status?: number;
   verdict: ProbeVerdict;
   jsonStatus?: string;
@@ -73,12 +76,14 @@ export interface ProbeOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Injected for tests so HTTP/2 cases do not open real connections. */
   http2Request?: (target: HttpTarget) => Promise<HttpOutcome>;
+  /** Injected for tests so curl cases do not shell out. */
+  curlRequest?: (target: HttpTarget) => Promise<HttpOutcome>;
 }
 
 interface ProbeCaseDef extends HttpTarget {
   id: string;
   note: string;
-  transport?: "http1" | "http2";
+  transport?: ProbeTransport;
 }
 
 const HOME_HEADERS: Record<string, string> = {
@@ -169,6 +174,40 @@ function buildCases(): ProbeCaseDef[] {
       headers: { ...LOGIN_HEADERS },
       body: "{}",
     },
+    ...([
+      {
+        id: "login-path-trailing-slash",
+        path: "/api/v1/user/login/",
+        note: "login path with a trailing slash (rule may match the literal path)",
+      },
+      {
+        id: "login-path-double-slash",
+        path: "/api/v1/user//login",
+        note: "login path with a duplicated slash",
+      },
+      {
+        id: "login-path-dot-segment",
+        path: "/api/v1/user/./login",
+        note: "login path with a dot segment",
+      },
+      {
+        id: "login-path-encoded",
+        path: "/api/v1/user/%6Cogin",
+        note: "login path with a percent-encoded letter",
+      },
+      {
+        id: "login-path-case",
+        path: "/api/v1/user/Login",
+        note: "login path with different casing",
+      },
+    ].map(({ id, path, note }) => ({
+      id,
+      note,
+      verb: "POST" as const,
+      url: `${API_ORIGIN}${path}`,
+      headers: { ...LOGIN_HEADERS },
+      body: "{}",
+    }))),
     {
       id: "missing-path-post",
       note: "POST to a non-existent path (isolates path-specific rules)",
@@ -200,6 +239,15 @@ function buildCases(): ProbeCaseDef[] {
       headers: { ...LOGIN_HEADERS },
       body: "{}",
       transport: "http2",
+    },
+    {
+      id: "login-post-curl",
+      note: "POST login via system curl (different TLS fingerprint than Node)",
+      verb: "POST",
+      url: LOGIN_URL,
+      headers: { ...LOGIN_HEADERS },
+      body: "{}",
+      transport: "curl",
     },
   ];
 }
@@ -274,7 +322,7 @@ function classify(
 
 function buildResult(
   testCase: ProbeCaseDef,
-  transport: "http1" | "http2",
+  transport: ProbeTransport,
   status: number | undefined,
   headerValues: Record<string, string>,
   body: string,
@@ -299,7 +347,7 @@ function buildResult(
   };
 }
 
-function errorResult(testCase: ProbeCaseDef, transport: "http1" | "http2", err: unknown, elapsedMs: number): ProbeResult {
+function errorResult(testCase: ProbeCaseDef, transport: ProbeTransport, err: unknown, elapsedMs: number): ProbeResult {
   const error = err as { code?: unknown; message?: unknown };
   const description =
     typeof error.code === "string" && error.code
@@ -424,6 +472,97 @@ function requestHttp2(target: HttpTarget): Promise<HttpOutcome> {
   });
 }
 
+const CURL_STATUS_MARKER = "__PROBE_STATUS__:";
+
+/** Splits curl's combined header-dump + body + status-marker output. */
+export function parseCurlOutput(stdout: string): HttpOutcome {
+  const markerIndex = stdout.lastIndexOf(CURL_STATUS_MARKER);
+  const statusText = markerIndex >= 0 ? stdout.slice(markerIndex + CURL_STATUS_MARKER.length).trim() : "";
+  const status = Number(statusText);
+  const headAndBody = (markerIndex >= 0 ? stdout.slice(0, markerIndex) : stdout).replace(/\r?\n$/, "");
+
+  const separator = headAndBody.indexOf("\r\n\r\n");
+  const headerText = separator >= 0 ? headAndBody.slice(0, separator) : "";
+  const body = separator >= 0 ? headAndBody.slice(separator + 4) : headAndBody;
+
+  const headers: Record<string, string> = {};
+  for (const line of headerText.split(/\r?\n/)) {
+    const colon = line.indexOf(":");
+    if (colon <= 0) continue;
+    headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim();
+  }
+
+  return { status: statusText && Number.isFinite(status) ? status : undefined, headers, body };
+}
+
+/**
+ * Same request through the system `curl`, whose TLS handshake fingerprint
+ * differs from Node's. If this passes where Node fails, the rule is weighing
+ * the bot score / TLS fingerprint and an impersonating client is worth it.
+ */
+function requestCurl(target: HttpTarget): Promise<HttpOutcome> {
+  const args: string[] = [
+    "-sS",
+    "--max-time",
+    String(Math.max(1, Math.round(PROBE_TIMEOUT_MS / 1000))),
+    "-X",
+    target.verb,
+    "-D",
+    "-",
+    target.url,
+  ];
+  for (const [name, value] of Object.entries(target.headers)) {
+    args.push("-H", `${name}: ${value}`);
+  }
+  if (target.body !== undefined) {
+    // --data-raw never treats a leading "@" as a filename.
+    args.push("--data-raw", target.body);
+  }
+  args.push("-w", `\n${CURL_STATUS_MARKER}%{http_code}`);
+
+  return new Promise<HttpOutcome>((resolve, reject) => {
+    execFile(
+      "curl",
+      args,
+      { encoding: "utf8", timeout: PROBE_TIMEOUT_MS + 3000, windowsHide: true },
+      (err, stdout, stderr) => {
+        if (typeof stdout !== "string" || !stdout.includes(CURL_STATUS_MARKER)) {
+          reject(
+            err ??
+              new Error(stderr ? `curl failed: ${stderr}`.slice(0, 200) : "curl produced no output")
+          );
+          return;
+        }
+        resolve(parseCurlOutput(stdout));
+      }
+    );
+  });
+}
+
+async function runInjectedCase(
+  testCase: ProbeCaseDef,
+  transport: "http2" | "curl",
+  request: (target: HttpTarget) => Promise<HttpOutcome>
+): Promise<CaseRun> {
+  const startedAt = Date.now();
+  try {
+    const outcome = await request(testCase);
+    return {
+      result: buildResult(
+        testCase,
+        transport,
+        outcome.status,
+        outcome.headers,
+        outcome.body,
+        Date.now() - startedAt
+      ),
+      body: outcome.body,
+    };
+  } catch (err) {
+    return { result: errorResult(testCase, transport, err, Date.now() - startedAt), body: "" };
+  }
+}
+
 /**
  * Run the probe matrix sequentially so ordering (and therefore
  * rate-triggered behaviour) stays observable, and so a single run sends only
@@ -432,6 +571,7 @@ function requestHttp2(target: HttpTarget): Promise<HttpOutcome> {
 export async function runEfoodProbe(options: ProbeOptions = {}): Promise<ProbeReport> {
   const sleep = options.sleep ?? delay;
   const http2Request = options.http2Request ?? requestHttp2;
+  const curlRequest = options.curlRequest ?? requestCurl;
   const cases = buildCases().filter(
     (testCase) => !options.only || options.only.includes(testCase.id)
   );
@@ -446,26 +586,9 @@ export async function runEfoodProbe(options: ProbeOptions = {}): Promise<ProbeRe
 
     let run: CaseRun;
     if (testCase.transport === "http2") {
-      const outcomeStartedAt = Date.now();
-      try {
-        const outcome = await http2Request(testCase);
-        run = {
-          result: buildResult(
-            testCase,
-            "http2",
-            outcome.status,
-            outcome.headers,
-            outcome.body,
-            Date.now() - outcomeStartedAt
-          ),
-          body: outcome.body,
-        };
-      } catch (err) {
-        run = {
-          result: errorResult(testCase, "http2", err, Date.now() - outcomeStartedAt),
-          body: "",
-        };
-      }
+      run = await runInjectedCase(testCase, "http2", http2Request);
+    } else if (testCase.transport === "curl") {
+      run = await runInjectedCase(testCase, "curl", curlRequest);
     } else {
       run = await runHttp1Case(testCase);
     }

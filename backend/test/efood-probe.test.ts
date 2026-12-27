@@ -2,7 +2,7 @@ import express from "express";
 import request from "supertest";
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { listProbeCaseIds, runEfoodProbe } from "../services/efoodProbe.js";
+import { listProbeCaseIds, parseCurlOutput, runEfoodProbe } from "../services/efoodProbe.js";
 import type { ProbeReport } from "../services/efoodProbe.js";
 import { createDebugRouter } from "../routes/api/debug.js";
 
@@ -57,6 +57,10 @@ function mockEFoodResponses() {
     if (isGet) {
       return jsonResponse(405, JSON.stringify({ status: "error", message: "method not allowed" }));
     }
+    // Simulated bypass: some path variants reach e-food's own router.
+    if (url.includes("%6Cogin") || url.includes("/user/Login")) {
+      return jsonResponse(404, JSON.stringify({ message: "Route POST not found", statusCode: 404 }));
+    }
     if (headers["Content-Type"]?.includes("x-www-form-urlencoded")) {
       return htmlResponse(403, CHALLENGE_PAGE, { "cf-mitigated": "challenge" });
     }
@@ -73,6 +77,11 @@ const http2Json = async () => ({
   headers: { "content-type": "application/json", server: "cloudflare" },
   body: JSON.stringify({ status: "error", message: "unauthorized" }),
 });
+const curlBlocked = async () => ({
+  status: 403,
+  headers: { "content-type": "text/html; charset=utf-8", server: "cloudflare" },
+  body: BLOCK_PAGE,
+});
 
 describe("efood probe", () => {
   beforeEach(() => {
@@ -80,7 +89,7 @@ describe("efood probe", () => {
   });
 
   it("classifies blocked, challenged and origin responses", async () => {
-    const report = await runEfoodProbe({ sleep: noSleep, http2Request: http2Json });
+    const report = await runEfoodProbe({ sleep: noSleep, http2Request: http2Json, curlRequest: curlBlocked });
     const byId = new Map(report.cases.map((testCase) => [testCase.id, testCase]));
 
     expect(report.cases).toHaveLength(listProbeCaseIds().length);
@@ -101,6 +110,38 @@ describe("efood probe", () => {
     expect(byId.get("www-home-get")?.verdict).toBe("html");
     expect(byId.get("login-post-http2")?.transport).toBe("http2");
     expect(byId.get("login-post-http2")?.verdict).toBe("json");
+
+    expect(byId.get("login-path-trailing-slash")?.verdict).toBe("cloudflare-block");
+    expect(byId.get("login-path-double-slash")?.verdict).toBe("cloudflare-block");
+    expect(byId.get("login-path-dot-segment")?.verdict).toBe("cloudflare-block");
+    expect(byId.get("login-path-encoded")?.verdict).toBe("json");
+    expect(byId.get("login-path-case")?.verdict).toBe("json");
+    expect(byId.get("login-post-curl")?.transport).toBe("curl");
+    expect(byId.get("login-post-curl")?.verdict).toBe("cloudflare-block");
+  });
+
+  it("parses curl header-dump, body and status marker output", () => {
+    const stdout =
+      "HTTP/2 403\r\n" +
+      "server: cloudflare\r\n" +
+      "content-type: text/html; charset=utf-8\r\n" +
+      "\r\n" +
+      "<html><body>Sorry, you have been blocked</body></html>" +
+      "\n__PROBE_STATUS__:403";
+
+    const outcome = parseCurlOutput(stdout);
+
+    expect(outcome.status).toBe(403);
+    expect(outcome.headers.server).toBe("cloudflare");
+    expect(outcome.headers["content-type"]).toBe("text/html; charset=utf-8");
+    expect(outcome.body).toBe("<html><body>Sorry, you have been blocked</body></html>");
+  });
+
+  it("leaves the status undefined when curl output has no marker", () => {
+    const outcome = parseCurlOutput("HTTP/1.1 200 OK\r\n\r\n{}");
+
+    expect(outcome.status).toBeUndefined();
+    expect(outcome.body).toBe("{}");
   });
 
   it("records transport failures as network errors", async () => {

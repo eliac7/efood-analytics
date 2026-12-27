@@ -35,9 +35,11 @@ npm run dev --prefix backend
 
 ## Running a subset
 
-A full run makes 12 sequential requests (about 10–20 s normally, up to ~100 s
+A full run makes 18 sequential requests (about 10–25 s normally, up to ~2 min
 if e-food stops responding) and sends **one** fake login attempt with a
-non-existent account. To re-test only the interesting cases:
+non-existent account. The `login-post-curl` case shells out to the system
+`curl` (bundled in Render's build image and in Windows 10+); if it is missing
+that one case reports `network-error` with `ENOENT` and nothing else breaks. To re-test only the interesting cases:
 
 ```
 GET /api/debug/efood-probe?cases=login-post-browser,login-post-fake-creds,missing-path-post
@@ -45,8 +47,10 @@ GET /api/debug/efood-probe?cases=login-post-browser,login-post-fake-creds,missin
 
 Valid ids: `egress-ip`, `account-baseline`, `login-get`, `login-post-minimal`,
 `login-post-browser`, `login-post-fake-creds`, `login-post-form`,
-`login-post-repeat`, `missing-path-post`, `www-home-get`, `www-login-post`,
-`login-post-http2`. An unknown id returns 400 plus the list of valid ids.
+`login-post-repeat`, `login-path-trailing-slash`, `login-path-double-slash`,
+`login-path-dot-segment`, `login-path-encoded`, `login-path-case`,
+`missing-path-post`, `www-home-get`, `www-login-post`, `login-post-http2`,
+`login-post-curl`. An unknown id returns 400 plus the list of valid ids.
 
 ## The cases
 
@@ -60,10 +64,16 @@ Valid ids: `egress-ip`, `account-baseline`, `login-get`, `login-post-minimal`,
 | `login-post-fake-creds` | production shape with a non-existent account |
 | `login-post-form` | `application/x-www-form-urlencoded` content type |
 | `login-post-repeat` | whether a first success is followed by a ban (rate trigger) |
+| `login-path-trailing-slash` | `/user/login/` — literal-path WAF match |
+| `login-path-double-slash` | `/user//login` |
+| `login-path-dot-segment` | `/user/./login` |
+| `login-path-encoded` | `/user/%6Cogin` — percent-encoding evasion |
+| `login-path-case` | `/user/Login` — case sensitivity |
 | `missing-path-post` | a POST to a path e-food does not have (path-specific rules) |
 | `www-home-get` | the `www.e-food.gr` host instead of `api.` |
 | `www-login-post` | the older `www` login endpoint |
 | `login-post-http2` | HTTP/1.1 vs HTTP/2 (browsers use HTTP/2) |
+| `login-post-curl` | system `curl` vs Node — different TLS/JA3 fingerprint |
 
 ## Reading the results
 
