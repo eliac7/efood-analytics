@@ -6,15 +6,15 @@ import { UPSTREAM_TIMEOUT_MS } from "./orderService.js";
 const EFOOD_BASE_URL = "https://api.e-food.gr/api/v1";
 const EFOOD_LOGIN_URL = `${EFOOD_BASE_URL}/user/login`;
 const EFOOD_SITE_VERSION = "3.71.1";
-const BROWSER_USER_AGENT =
+export const BROWSER_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const DEFAULT_HEADERS = {
+export const DEFAULT_HEADERS = {
   "Content-Type": "application/json",
   "User-Agent": BROWSER_USER_AGENT,
 };
 
-const LOGIN_HEADERS = {
+export const LOGIN_HEADERS = {
   ...DEFAULT_HEADERS,
   Accept: "application/json, text/plain, */*",
   "Accept-Language": "el-GR,el;q=0.9,en;q=0.8",

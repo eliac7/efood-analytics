@@ -60,6 +60,7 @@ export interface ValidationResult {
 export interface ApiRouterOptions {
   loginRouter?: Router;
   ordersRouter?: Router;
+  debugRouter?: Router;
 }
 
 export interface AppOptions {
