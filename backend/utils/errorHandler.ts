@@ -21,7 +21,13 @@ function describeUpstreamError(err: unknown): Record<string, unknown> {
   let upstream: unknown;
 
   if (typeof data === "string") {
-    upstream = data.replace(/\s+/g, " ").trim().slice(0, 200);
+    upstream = data
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 300);
   } else if (data && typeof data === "object" && !Array.isArray(data)) {
     const record = data as Record<string, unknown>;
     upstream = {
@@ -34,6 +40,9 @@ function describeUpstreamError(err: unknown): Record<string, unknown> {
   return {
     status: response?.status ?? error.status,
     code: error.code,
+    server: getHeader(response?.headers, "server"),
+    cfMitigated: getHeader(response?.headers, "cf-mitigated"),
+    cfRay: getHeader(response?.headers, "cf-ray"),
     location: getHeader(response?.headers, "location"),
     contentType: getHeader(response?.headers, "content-type"),
     upstream,
