@@ -15,7 +15,7 @@ describe("auth service login", () => {
     get.mockReset();
   });
 
-  it("posts credentials to the e-food API login endpoint", async () => {
+  it("posts credentials to the case-variant e-food login endpoint first", async () => {
     const sessionId = "00000000-0000-0000-0000-000000000001";
     post.mockResolvedValueOnce({
       data: {
@@ -35,8 +35,9 @@ describe("auth service login", () => {
       data: { session_id: sessionId, user: { first_name_in_vocative: "Ilias" } },
     });
     expect(get).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith(
-      "https://api.e-food.gr/api/v1/user/login",
+      "https://api.e-food.gr/api/v1/user/Login",
       { email: "user@example.com", password: "secret" },
       expect.objectContaining({
         timeout: UPSTREAM_TIMEOUT_MS,
@@ -53,7 +54,62 @@ describe("auth service login", () => {
     );
   });
 
-  it("returns upstream error envelopes as login responses", async () => {
+  it("falls back to the canonical login path when the edge blocks the alternate", async () => {
+    const sessionId = "00000000-0000-0000-0000-000000000002";
+    post.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 403, data: "<html>Sorry, you have been blocked</html>" },
+    });
+    post.mockResolvedValueOnce({
+      data: {
+        status: "ok",
+        data: { session_id: sessionId, user: { first_name: "Ilias" } },
+      },
+    } as never);
+
+    const result = await loginWithCredentials("user@example.com", "secret");
+
+    expect(result).toMatchObject({ status: "ok", data: { session_id: sessionId } });
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenNthCalledWith(
+      1,
+      "https://api.e-food.gr/api/v1/user/Login",
+      expect.anything(),
+      expect.anything()
+    );
+    expect(post).toHaveBeenNthCalledWith(
+      2,
+      "https://api.e-food.gr/api/v1/user/login",
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it("falls back when the alternate path does not exist upstream", async () => {
+    post.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 404, data: { message: "Route POST not found" } },
+    });
+    post.mockResolvedValueOnce({
+      data: {
+        status: "ok",
+        data: { session_id: "00000000-0000-0000-0000-000000000003", user: { first_name: "Ilias" } },
+      },
+    } as never);
+
+    const result = await loginWithCredentials("user@example.com", "secret");
+
+    expect(result).toMatchObject({ status: "ok" });
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenNthCalledWith(
+      2,
+      "https://api.e-food.gr/api/v1/user/login",
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it("returns upstream error envelopes as login responses without retrying", async () => {
     post.mockResolvedValueOnce({
       data: {
         status: "error",
@@ -67,6 +123,7 @@ describe("auth service login", () => {
       message: "Invalid email or password",
       error_code: "invalid_email",
     });
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it("returns JSON error envelopes from thrown upstream errors as failed login responses", async () => {
@@ -89,7 +146,7 @@ describe("auth service login", () => {
     });
   });
 
-  it("rethrows non-JSON upstream failures such as rate limits", async () => {
+  it("rethrows non-JSON upstream failures such as rate limits without retrying", async () => {
     const failure = {
       isAxiosError: true,
       response: { status: 429, data: { status: 429, title: "rate limited" } },
@@ -97,5 +154,6 @@ describe("auth service login", () => {
     post.mockRejectedValueOnce(failure);
 
     await expect(loginWithCredentials("user@example.com", "secret")).rejects.toBe(failure);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 });
