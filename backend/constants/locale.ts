@@ -29,4 +29,3 @@ export const TIME_PHASES = {
   afternoon: { start: 17, end: 20, label: "Απόγευμα" },
   night: { start: 20, end: 6, label: "Βράδυ" },
 };
-

@@ -6,7 +6,7 @@ export const toCents = (amount: number): number =>
 /** A partial sum must not be presented as a complete monetary total. */
 export function sumKnownAmounts<T>(
   values: T[],
-  getAmount: (value: T) => unknown
+  getAmount: (value: T) => unknown,
 ): number | null {
   let cents = 0;
   for (const value of values) {

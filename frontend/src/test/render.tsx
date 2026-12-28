@@ -38,7 +38,7 @@ export function renderWithProviders(
     dispatch = () => null,
     queryClient = createTestQueryClient(),
     ...renderOptions
-  }: AppRenderOptions = {}
+  }: AppRenderOptions = {},
 ) {
   return {
     queryClient,
@@ -52,7 +52,7 @@ export function renderWithProviders(
           </UserContext.Provider>
         </QueryClientProvider>
       </MantineProvider>,
-      renderOptions
+      renderOptions,
     ),
   };
 }

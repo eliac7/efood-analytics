@@ -32,14 +32,21 @@ describe("TimeStampChecker", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    expect(screen.getByRole("button", { name: "Ανανέωση παραγγελιών" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Ανανέωση παραγγελιών" }),
+    ).toBeEnabled();
   });
 
   it("refetches without advancing the timestamp before data has been committed", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T13:01:00"));
     let complete!: () => void;
-    const refetch = vi.fn(() => new Promise<void>((resolve) => { complete = resolve; }));
+    const refetch = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          complete = resolve;
+        }),
+    );
     const dispatch = vi.fn();
 
     renderWithProviders(<TimeStampChecker refetch={refetch} />, {
@@ -62,8 +69,12 @@ describe("TimeStampChecker", () => {
     expect(refetch).toHaveBeenCalled();
     expect(screen.getByRole("button")).toBeDisabled();
     expect(dispatch).not.toHaveBeenCalled();
-    await act(async () => { complete(); });
-    expect(screen.getByRole("button", { name: "Ανανέωση παραγγελιών" })).toBeEnabled();
+    await act(async () => {
+      complete();
+    });
+    expect(
+      screen.getByRole("button", { name: "Ανανέωση παραγγελιών" }),
+    ).toBeEnabled();
     expect(dispatch).not.toHaveBeenCalled();
   });
 
@@ -74,11 +85,19 @@ describe("TimeStampChecker", () => {
     const dispatch = vi.fn();
     renderWithProviders(<TimeStampChecker refetch={refetch} />, {
       dispatch,
-      state: { user: testUser, orders: { ...testOrders, timestamp: new Date("2026-01-01T12:00:00") }, loading: false },
+      state: {
+        user: testUser,
+        orders: { ...testOrders, timestamp: new Date("2026-01-01T12:00:00") },
+        loading: false,
+      },
     });
-    await act(async () => { fireEvent.click(screen.getByRole("button")); });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+    });
     expect(refetch).toHaveBeenCalledOnce();
     expect(dispatch).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Ανανέωση παραγγελιών" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Ανανέωση παραγγελιών" }),
+    ).toBeEnabled();
   });
 });

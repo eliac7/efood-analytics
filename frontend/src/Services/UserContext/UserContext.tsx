@@ -24,7 +24,11 @@ export const UserContextProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const [state, dispatch] = useReducer(UserReducer, undefined, getInitialUserState);
+  const [state, dispatch] = useReducer(
+    UserReducer,
+    undefined,
+    getInitialUserState,
+  );
 
   useEffect(() => {
     if (!state.user?.loginAt) return;

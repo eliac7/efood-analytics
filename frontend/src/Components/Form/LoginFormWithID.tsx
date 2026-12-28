@@ -31,14 +31,22 @@ function LoginFormWithID() {
       <form
         className="w-full"
         onSubmit={form.onSubmit((values) => {
-          loginWithSessionId(values.id.replace(/\s/g, "").replace(/['"]+/g, ""));
+          loginWithSessionId(
+            values.id.replace(/\s/g, "").replace(/['"]+/g, ""),
+          );
         })}
       >
         <Stack>
           <div>
             <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <label htmlFor="session-id" className="text-sm font-semibold">
-                ID <span aria-hidden="true" className="text-(--menu-red) dark:text-[#ff8979]">*</span>
+                ID{" "}
+                <span
+                  aria-hidden="true"
+                  className="text-(--menu-red) dark:text-[#ff8979]"
+                >
+                  *
+                </span>
               </label>
               <button
                 type="button"

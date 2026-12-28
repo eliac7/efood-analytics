@@ -49,13 +49,11 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
       <Tooltip
         label={
           isRefreshAllowed ? (
-            <span className="text-center">
-              Ανανέωση παραγγελιών{" "}
-            </span>
+            <span className="text-center">Ανανέωση παραγγελιών </span>
           ) : (
             <span className="text-center">
-              Μπορείτε να ανανεώσετε τις παραγγελίες σας σε{" "}
-              <b>{timeLeft}</b> λεπτά
+              Μπορείτε να ανανεώσετε τις παραγγελίες σας σε <b>{timeLeft}</b>{" "}
+              λεπτά
             </span>
           )
         }

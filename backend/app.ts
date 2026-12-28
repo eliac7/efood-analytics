@@ -4,7 +4,9 @@ import router, { createApiRouter } from "./routes/index.js";
 import { errorMiddleware } from "./utils/errorHandler.js";
 import type { AppOptions } from "./types.js";
 
-export function createApp({ apiRouter = router }: AppOptions = {}): express.Express {
+export function createApp({
+  apiRouter = router,
+}: AppOptions = {}): express.Express {
   const app = express();
 
   // Limit request body size to prevent DoS

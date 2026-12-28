@@ -10,10 +10,7 @@ function Form() {
 
   return (
     <div className="grid w-full items-center gap-8 md:grid-cols-[1fr_0.85fr] md:gap-16">
-      <section
-        aria-labelledby="home-title"
-        className="text-(--menu-ink)"
-      >
+      <section aria-labelledby="home-title" className="text-(--menu-ink)">
         <div>
           <h1
             id="home-title"
@@ -34,7 +31,13 @@ function Form() {
               <span className={styles.chartDot} />
             </div>
             <div className={styles.chartLines}>
-              <span /><span /><span /><span /><span /><span /><span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
             </div>
             <div className={styles.chartFooter}>
               <span>Με μια ματιά</span>
@@ -42,7 +45,11 @@ function Form() {
           </div>
           <div className={styles.receipt}>
             <span className={styles.receiptIcon}>€</span>
-            <span className={styles.receiptTitle}>Η δική σου<br />ιστορία</span>
+            <span className={styles.receiptTitle}>
+              Η δική σου
+              <br />
+              ιστορία
+            </span>
             <span className={styles.receiptRule} />
             <span className={styles.receiptLine} />
             <span className={styles.receiptLineShort} />

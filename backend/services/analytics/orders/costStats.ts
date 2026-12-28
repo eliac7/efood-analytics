@@ -75,12 +75,14 @@ function orderComponents(
     order.products.some((p) => p.is_offer && p.unit_price > 0) &&
     !order.products.some((p) => p.is_offer && p.unit_price <= 0);
   return {
-    productLines: offerWithoutLine ? null : sum(
-      order.products.map((product) => {
-        const cents = toCents(product.quantity * product.unit_price);
-        return Number.isSafeInteger(cents) ? cents : null;
-      }),
-    ),
+    productLines: offerWithoutLine
+      ? null
+      : sum(
+          order.products.map((product) => {
+            const cents = toCents(product.quantity * product.unit_price);
+            return Number.isSafeInteger(cents) ? cents : null;
+          }),
+        ),
     delivery: amount(order.delivery_cost),
     service: serviceAmount(order),
     bags: amount(order.bags?.amount),
