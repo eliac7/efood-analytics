@@ -31,7 +31,7 @@ async function loadMockOrders() {
     return normalizeOrders(JSON.parse(rawData));
   } catch (err: unknown) {
     console.error("Failed to load mock orders:", toHttpError(err).message);
-    throw new Error("Mock data not available");
+    throw new Error("Mock data not available", { cause: err });
   }
 }
 

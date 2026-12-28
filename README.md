@@ -121,6 +121,12 @@ This is an example of how to list things you need to use the software and how to
 3. Open a terminal on the folder and enter:
    ```npm run dev```
 
+### Linting
+
+Run `npm run lint` from the repository root to check both projects. Each project also supports `npm run lint` and `npm run lint:fix` in its own directory.
+
+Install the root dev dependencies before linting the backend. The root provides ESLint and its TypeScript 6 parser dependencies so the backend can keep using TypeScript 7 for builds.
+
 ### Download your raw order history
 
 The dashboard endpoint (`GET /api/orders`) returns only calculated statistics. To save the raw e-food orders as JSON locally, first obtain a valid e-food session ID, then run this from the repository root:

@@ -31,7 +31,7 @@ export default function checkSession(
 
     req.headers.session_id = sessionId.trim();
     next();
-  } catch (err) {
+  } catch {
     res.status(401).json({ message: "Authentication error" });
   }
 }

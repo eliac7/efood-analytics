@@ -9,10 +9,17 @@
     "server": "npm run dev --prefix backend",
     "client": "npm run dev --prefix frontend",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "test:run": "npm run test:run --prefix backend && npm run test:run --prefix frontend"
+    "test:run": "npm run test:run --prefix backend && npm run test:run --prefix frontend",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix frontend"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": ""
+  "description": "",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
 }
