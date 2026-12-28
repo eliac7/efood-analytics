@@ -70,6 +70,19 @@ function Viewport({
 }) {
   const map = useMap();
   useEffect(() => {
+    const container = map.getContainer();
+    // Choose before Leaflet handles the same wheel event during bubbling.
+    function handleWheel(event: WheelEvent) {
+      if (event.ctrlKey || event.metaKey) map.scrollWheelZoom.enable();
+      else map.scrollWheelZoom.disable();
+    }
+    container.addEventListener("wheel", handleWheel, { capture: true, passive: true });
+    return () => {
+      container.removeEventListener("wheel", handleWheel, true);
+      map.scrollWheelZoom.disable();
+    };
+  }, [map]);
+  useEffect(() => {
     const selected = points.find((point) =>
       point.stores.some((store) => String(store.id) === selectedId),
     );
@@ -327,6 +340,8 @@ function ClusteredStores({
               <br />
               Αριθμός στην ομάδα = καταστήματα. Οι μικροί κύκλοι διατηρούν ένα
               ελάχιστο μέγεθος για να φαίνονται.
+              <br />
+              Για ζουμ, κράτησε πατημένο το Ctrl ή το ⌘ και γύρισε τη ροδέλα.
             </Text>,
             legendHost,
           )

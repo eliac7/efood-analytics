@@ -1,0 +1,23 @@
+.counter { overflow: hidden; border: 1px solid var(--menu-panel-line); border-radius: 16px; background: var(--menu-panel); color: var(--menu-ink); }
+.lit { color: inherit; }
+.strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 20px 24px 0; color: var(--menu-ink-2); font-size: 0.875rem; font-weight: 500; }
+.main { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 20px 24px 24px; }
+.label { display: block; color: var(--menu-ink-2); font-size: 0.875rem; }
+.total { display: block; margin-top: 8px; color: var(--menu-ink); font-size: var(--num-1); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tag { min-width: 128px; text-align: left; }
+.change { display: block; font-size: var(--num-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fall { color: #438361; }
+.rise { color: var(--menu-red); }
+.flat { color: var(--menu-ink); }
+.tagNote { display: block; margin-top: 4px; color: var(--menu-ink-2); font-size: 0.75rem; line-height: 1.4; }
+.seams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--menu-panel-line); }
+.seam { display: flex; flex-direction: column-reverse; gap: 4px; min-width: 0; padding: 16px 24px; border-right: 1px solid var(--menu-panel-line); }
+.seam:last-child { border-right: 0; }
+.seamValue { font-size: var(--num-3); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.seamLabel { color: var(--menu-ink-2); font-size: 0.75rem; line-height: 1.4; }
+@media (max-width: 40em) {
+  .strip { padding: 16px 16px 0; }
+  .main { padding: 16px; }
+  .seam { padding: 12px 8px; }
+  .seamValue { font-size: 1.125rem; }
+}

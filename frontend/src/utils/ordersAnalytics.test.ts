@@ -10,6 +10,14 @@ import {
 import { testOrders } from "../test/fixtures";
 
 describe("shared filtered analytics", () => {
+  it("filters the common view by category, including unknown categories", () => {
+    const pizza = buildFilteredView(testOrders, "all", { ...EMPTY_ORDER_FILTERS, cuisine: "pizza" });
+    expect(pizza.history).toHaveLength(1);
+    expect(pizza.all.totalPrice).toBe(9.99);
+    const unknown = buildFilteredView(testOrders, "all", { ...EMPTY_ORDER_FILTERS, cuisine: "unknown" });
+    expect(unknown.history).toHaveLength(1);
+    expect(unknown.all.totalPrice).toBe(7);
+  });
   it("labels observed payment methods and safely retains any unknown code", () => {
     expect(paymentLabel("applepay")).toBe("Apple Pay");
     expect(paymentLabel("googlepay")).toBe("Google Pay");

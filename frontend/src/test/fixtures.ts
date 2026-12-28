@@ -217,6 +217,7 @@ export function makeTestHistory(totalOrders = 4): OrderHistoryEntry[] {
       isFavorite: store === 1,
     },
     city: store === 1 ? "Athens" : "Patras",
+    category: { vertical: "food", cuisine: id === 3 ? null : id === 2 ? "pizza" : "souvlakia" },
     platform: store === 2 ? "ios" : "web",
     payment,
     status: "accepted",

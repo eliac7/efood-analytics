@@ -23,6 +23,7 @@ import {
 } from "../../../utils/storeAnalytics";
 import Map from "../Map/Map";
 import styles from "../AnalyticsPanel.module.css";
+import PanelStrip from "../PanelStrip";
 
 export default function StoresPanel({
   restaurants,
@@ -65,18 +66,14 @@ export default function StoresPanel({
       className={styles.panel}
       bg="var(--analytics-panel-bg)"
       withBorder
-      p="lg"
-      my="md"
+      padding="lg"
     >
-      <Group justify="space-between">
-        <Title order={2} size="h3">
-          Τα καταστήματά σου
-        </Title>
+      <PanelStrip title="Τα καταστήματά σου">
         <Badge>
           {rows.length} {rows.length === 1 ? "κατάστημα" : "καταστήματα"}
         </Badge>
-      </Group>
-      <Text size="sm" c="dimmed" mt="xs">
+      </PanelStrip>
+      <Text size="sm" c="dimmed">
         Πού ξοδεύεις περισσότερο και από πού παραγγέλνεις συχνότερα, με τα
         φίλτρα που έχεις επιλέξει.
       </Text>
@@ -135,7 +132,9 @@ export default function StoresPanel({
                       selection.id === String(store.id) || undefined
                     }
                   >
-                    <Table.Td>{index + 1}</Table.Td>
+                    <Table.Td className="font-[family-name:var(--font-display)] text-lg font-extrabold text-(--menu-red)">
+                      {index + 1}
+                    </Table.Td>
                     <Table.Td>
                       <Group wrap="nowrap" gap="xs">
                         <Avatar src={store.logo} alt="" radius="xl" size="sm">
@@ -146,7 +145,11 @@ export default function StoresPanel({
                         </Text>
                       </Group>
                     </Table.Td>
-                    <Table.Td>{formatAmount(store.totalPrice)}</Table.Td>
+                    <Table.Td>
+                      <span className="price-box">
+                        {formatAmount(store.totalPrice)}
+                      </span>
+                    </Table.Td>
                     <Table.Td>{store.orders}</Table.Td>
                     <Table.Td>{formatAmount(store.average)}</Table.Td>
                     <Table.Td>{formatStoreShare(store.share)}</Table.Td>

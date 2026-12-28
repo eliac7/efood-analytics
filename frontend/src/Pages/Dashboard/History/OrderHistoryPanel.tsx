@@ -21,6 +21,7 @@ import {
 } from "../../../utils/ordersAnalytics";
 import CostBreakdownPanel from "../CostBreakdown/CostBreakdownPanel";
 import styles from "../AnalyticsPanel.module.css";
+import PanelStrip from "../PanelStrip";
 
 export default function OrderHistoryPanel({
   history,
@@ -60,17 +61,13 @@ export default function OrderHistoryPanel({
       className={styles.panel}
       bg="var(--analytics-panel-bg)"
       withBorder
-      p="lg"
-      my="md"
+      padding="lg"
     >
-      <Group justify="space-between">
-        <Title order={2} size="h3">
-          Ιστορικό παραγγελιών
-        </Title>
+      <PanelStrip title="Ιστορικό παραγγελιών">
         <Badge>
           {history.length} {history.length === 1 ? "παραγγελία" : "παραγγελίες"}
         </Badge>
-      </Group>
+      </PanelStrip>
       <Group my="md">
         <NativeSelect
           label="Ταξινόμηση παραγγελιών"

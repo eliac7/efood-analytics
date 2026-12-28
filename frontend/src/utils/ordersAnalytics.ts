@@ -10,6 +10,8 @@ export interface OrderFilters {
   search: string;
   restaurant: string;
   payment: string;
+  vertical: string;
+  cuisine: string;
   from: string;
   through: string;
   min: string;
@@ -19,6 +21,8 @@ export const EMPTY_ORDER_FILTERS: OrderFilters = {
   search: "",
   restaurant: "",
   payment: "",
+  vertical: "",
+  cuisine: "",
   from: "",
   through: "",
   min: "",
@@ -148,6 +152,8 @@ export function buildFilteredView(
       (!filters.restaurant ||
         String(entry.restaurant.id) === filters.restaurant) &&
       (!filters.payment || entry.payment === filters.payment) &&
+      (!filters.vertical || (entry.category?.vertical ?? "unknown") === filters.vertical) &&
+      (!filters.cuisine || (entry.category?.cuisine ?? "unknown") === filters.cuisine) &&
       (!filters.min || toCents(entry.price) >= filterCents(filters.min)) &&
       (!filters.max || toCents(entry.price) <= filterCents(filters.max)),
   );

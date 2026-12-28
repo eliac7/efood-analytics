@@ -61,7 +61,7 @@ describe("Dashboard", () => {
       ).getByText("4"),
     ).toBeInTheDocument();
     expect(screen.getByText("Συνολική Δαπάνη")).toBeInTheDocument();
-    expect(screen.getByText(/49,74/)).toBeInTheDocument();
+    expect(within(screen.getByText("Συνολική Δαπάνη").parentElement!).getByText(/49,74/)).toBeInTheDocument();
     expect(screen.getAllByText("Gyro House").length).toBeGreaterThan(0);
     expect(screen.getByText("Pasta")).toBeInTheDocument();
     expect(screen.getByTestId("map")).toHaveTextContent("restaurants:1");
@@ -370,7 +370,7 @@ describe("Dashboard", () => {
       ).toBeInTheDocument();
     });
     expect(dispatch).not.toHaveBeenCalled();
-    expect(screen.getByText(/49,74/)).toBeInTheDocument();
+    expect(within(screen.getByText("Συνολική Δαπάνη").parentElement!).getByText(/49,74/)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Ανανέωση παραγγελιών" }),
     ).toBeEnabled();

@@ -2,61 +2,54 @@ import { useMemo } from "react";
 import ReactApexChart from "react-apexcharts";
 import { PaymentMethods, Platforms } from "../../../types";
 import DashboardCard from "../Cards/DashboardCard";
-import { useMantineColorScheme } from "@mantine/core";
 import { highestCount, NO_DATA } from "../../../utils/helpers";
+import { categoryColor, useChartTheme } from "../chartTheme";
+
+const capitalize = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 
 function PlatformAndPaymentChart({
   data,
   title,
-  color,
+  formatLabel = capitalize,
 }: {
   data: Platforms | PaymentMethods;
   title: string;
-  color: string;
+  formatLabel?: (key: string) => string;
 }) {
-  const { colorScheme } = useMantineColorScheme();
-  const isDark = colorScheme === "dark";
+  const chartTheme = useChartTheme();
 
   const options = useMemo(
     () => ({
       options: {
-        labels: Object.keys(data).map(
-          (key) => key.charAt(0).toUpperCase() + key.slice(1),
+        labels: Object.keys(data).map(formatLabel),
+        colors: Object.keys(data).map((key) =>
+          categoryColor(key, chartTheme.categories),
         ),
-        tooltip: {
-          enabled: true,
-        },
+        stroke: { colors: [chartTheme.panel], width: 2 },
+        legend: { position: "bottom" as const, labels: { colors: chartTheme.ink } },
+        dataLabels: { style: { fontWeight: 700 }, dropShadow: { enabled: false } },
+        plotOptions: { pie: { donut: { size: "58%" } } },
+        tooltip: { enabled: true },
         chart: {
-          foreColor: isDark ? "#fff" : "#2E4053",
+          foreColor: chartTheme.ink2,
+          fontFamily: chartTheme.fontFamily,
         },
-        responsive: [
-          {
-            breakpoint: 768,
-            options: {
-              legend: {
-                position: "bottom",
-              },
-            },
-          },
-        ],
       },
       series: Object.values(data),
     }),
-    [data, isDark],
+    [data, chartTheme, formatLabel],
   );
 
   return (
     <DashboardCard
       title={title}
-      color={color}
-      hover={false}
       value={
         highestCount(data) ? (
           <ReactApexChart
             type="donut"
             options={options.options}
             series={options.series}
-            height={350}
+            height={300}
           />
         ) : (
           NO_DATA

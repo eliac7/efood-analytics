@@ -1,47 +1,45 @@
-import { Button } from "@mantine/core";
-import { Link, useLocation, useNavigate } from "react-router";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { Link, useNavigate } from "react-router";
+import { FiLogOut } from "react-icons/fi";
 import { useAuth } from "../../Hooks/Auth/useAuth";
 import ToggleDarkMode from "../../Components/ToggleDarkMode/ToggleDarkMode";
 import logo from "../../Assets/Images/efood-analytics-logo.png";
-import { FiLogOut } from "react-icons/fi";
 
 function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const isDashboard = pathname === "/dashboard";
 
   return (
-    <header className="flex flex-col md:flex-row justify-between items-center bg-transparent p-5 pb-10 h-56 md:h-fit">
-      <div className="hidden md:flex"></div>
-
-      {isDashboard && (
-        <Link to="/">
-          <img
-            src={logo}
-            alt="logo"
-            className="h-full w-full max-w-60 mr-2 object-contain shadow-[-10px_10px_0px_0px_#ff4c4c,-15px_15px_0px_0px_#ff7f7f,-20px_20px_0px_0px_#ff9999,-25px_25px_0px_0px_#ffcccc] bg-white rounded-xl"
-          />
+    <header className="border-b border-(--menu-panel-line) bg-(--menu-panel) text-(--menu-ink)">
+      <div className="mx-auto flex h-16 w-full items-center justify-between gap-3 px-3 sm:px-4 lg:px-8">
+        <Link
+          to="/"
+          aria-label="efood Analytics, αρχική"
+          className="rounded-md no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--menu-mustard)"
+        >
+          <img src={logo} alt="efood Analytics" className="header-logo block h-10 w-auto" />
         </Link>
-      )}
 
-      <div className="flex items-center">
-        <ToggleDarkMode />
-        {user && (
-          <Button
-            aria-label="Αποσύνδεση"
-            variant="filled"
-            color="red"
-            radius="xl"
-            onClick={() => {
-              logout();
-              navigate("/");
-            }}
-            className="ml-4 w-10 h-10"
-          >
-            <FiLogOut />
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <ToggleDarkMode />
+          {user && (
+            <Tooltip label="Αποσύνδεση" withArrow>
+              <ActionIcon
+                aria-label="Αποσύνδεση"
+                variant="filled"
+                color="tomato"
+                size="lg"
+                radius="md"
+                onClick={() => {
+                  logout();
+                  navigate("/");
+                }}
+              >
+                <FiLogOut size={18} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </div>
       </div>
     </header>
   );
