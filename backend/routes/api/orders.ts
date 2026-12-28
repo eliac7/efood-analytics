@@ -17,7 +17,8 @@ import {
 import type { OrderService } from "../../types.js";
 import { normalizeOrders } from "../../services/orderValidation.js";
 
-const useMockData = () => process.env.MOCK_DATA === "true" && process.env.NODE_ENV === "development";
+const useMockData = () =>
+  process.env.MOCK_DATA === "true" && process.env.NODE_ENV === "development";
 
 /**
  * Load mock orders for development
@@ -25,9 +26,9 @@ const useMockData = () => process.env.MOCK_DATA === "true" && process.env.NODE_E
  */
 async function loadMockOrders() {
   try {
-      const file = resolve(process.env.MOCK_ORDERS_FILE || "data/my-orders.json");
-      const rawData = await readFile(file, "utf-8");
-      return normalizeOrders(JSON.parse(rawData));
+    const file = resolve(process.env.MOCK_ORDERS_FILE || "data/my-orders.json");
+    const rawData = await readFile(file, "utf-8");
+    return normalizeOrders(JSON.parse(rawData));
   } catch (err: unknown) {
     console.error("Failed to load mock orders:", toHttpError(err).message);
     throw new Error("Mock data not available");
@@ -41,12 +42,14 @@ async function loadMockOrders() {
 async function handleGetOrders(
   req: Request,
   res: Response,
-  orderService: OrderService
+  orderService: OrderService,
 ): Promise<Response> {
   const sessionId = req.headers.session_id as string;
 
   try {
-      const allOrders = useMockData() ? await loadMockOrders() : await orderService.fetchAllOrders(sessionId);
+    const allOrders = useMockData()
+      ? await loadMockOrders()
+      : await orderService.fetchAllOrders(sessionId);
 
     const analyzedOrders = orderService.analyzeOrders(allOrders);
 
@@ -58,7 +61,12 @@ async function handleGetOrders(
     logUpstreamError("orders", err);
     const rateLimit = handleRateLimitError(err);
     if (rateLimit.isRateLimited) {
-        res.setHeader("Retry-After", getRetryAfterSeconds(toHttpError(err).response?.headers?.["retry-after"]));
+      res.setHeader(
+        "Retry-After",
+        getRetryAfterSeconds(
+          toHttpError(err).response?.headers?.["retry-after"],
+        ),
+      );
       return res.status(429).json({
         message: `Πάρα πολλές αιτήσεις. Παρακαλώ δοκιμάστε ξανά σε ${rateLimit.retryAfterMinutes} λεπτά`,
       });
@@ -71,16 +79,20 @@ async function handleGetOrders(
 }
 
 export function createOrdersRouter(
-  orderService: OrderService = { fetchAllOrders, analyzeOrders }
+  orderService: OrderService = { fetchAllOrders, analyzeOrders },
 ): Router {
   const router = express.Router();
 
-  router.get("/", [checkSession, checkResStatus], (req: Request, res: Response) =>
-    handleGetOrders(req, res, orderService)
+  router.get(
+    "/",
+    [checkSession, checkResStatus],
+    (req: Request, res: Response) => handleGetOrders(req, res, orderService),
   );
 
   router.all("/", (req, res) => {
-    res.status(405).json({ message: "Method not allowed. Please use GET method." });
+    res
+      .status(405)
+      .json({ message: "Method not allowed. Please use GET method." });
   });
 
   return router;

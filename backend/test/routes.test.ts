@@ -22,10 +22,13 @@ function createTestApp({
 
 describe("api routes", () => {
   it("returns health status", async () => {
-    await request(createApp()).get("/api/health").expect(200).expect((res) => {
-      expect(res.body.status).toBe("ok");
-      expect(res.body).toHaveProperty("commit");
-    });
+    await request(createApp())
+      .get("/api/health")
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.status).toBe("ok");
+        expect(res.body).toHaveProperty("commit");
+      });
   });
 
   it("returns 404 for unknown endpoints", async () => {
@@ -37,13 +40,26 @@ describe("api routes", () => {
 
 describe("login routes", () => {
   it("rejects missing bodies and malformed successful upstream responses", async () => {
-    const authService = { loginWithCredentials: vi.fn().mockResolvedValue({ status: "ok", data: {} }),
-      validateSession: vi.fn().mockResolvedValue({ status: "ok", data: { first_name_in_vocative: 123 } }) };
+    const authService = {
+      loginWithCredentials: vi
+        .fn()
+        .mockResolvedValue({ status: "ok", data: {} }),
+      validateSession: vi.fn().mockResolvedValue({
+        status: "ok",
+        data: { first_name_in_vocative: 123 },
+      }),
+    };
     const app = createTestApp({ authService });
     await request(app).post("/api/login").expect(400);
     await request(app).post("/api/login/session").expect(400);
-    await request(app).post("/api/login").send({ email: "user@example.com", password: "secret" }).expect(502);
-    await request(app).post("/api/login/session").send({ session_id: validSessionId }).expect(502);
+    await request(app)
+      .post("/api/login")
+      .send({ email: "user@example.com", password: "secret" })
+      .expect(502);
+    await request(app)
+      .post("/api/login/session")
+      .send({ session_id: validSessionId })
+      .expect(502);
   });
   it("rejects invalid email and password requests before calling external services", async () => {
     const authService = {
@@ -52,8 +68,14 @@ describe("login routes", () => {
     };
     const app = createTestApp({ authService });
 
-    await request(app).post("/api/login").send({ email: "bad", password: "secret" }).expect(400);
-    await request(app).post("/api/login").send({ email: "user@example.com", password: "short" }).expect(400);
+    await request(app)
+      .post("/api/login")
+      .send({ email: "bad", password: "secret" })
+      .expect(400);
+    await request(app)
+      .post("/api/login")
+      .send({ email: "user@example.com", password: "short" })
+      .expect(400);
 
     expect(authService.loginWithCredentials).not.toHaveBeenCalled();
   });
@@ -80,7 +102,10 @@ describe("login routes", () => {
         message: "ok",
       });
 
-    expect(authService.loginWithCredentials).toHaveBeenCalledWith("user@example.com", "secret");
+    expect(authService.loginWithCredentials).toHaveBeenCalledWith(
+      "user@example.com",
+      "secret",
+    );
   });
 
   it("maps new e-food login responses that use first_name and omit the message", async () => {
@@ -170,7 +195,10 @@ describe("login routes", () => {
     };
     const app = createTestApp({ authService });
 
-    await request(app).post("/api/login/session").send({ session_id: "bad" }).expect(400);
+    await request(app)
+      .post("/api/login/session")
+      .send({ session_id: "bad" })
+      .expect(400);
     expect(authService.validateSession).not.toHaveBeenCalled();
 
     const rateLimitApp = createTestApp({

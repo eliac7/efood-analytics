@@ -4,7 +4,11 @@ import { loginWithCredentials } from "../services/authService.js";
 import { UPSTREAM_TIMEOUT_MS } from "../services/orderService.js";
 
 vi.mock("axios", () => ({
-  default: { post: vi.fn(), get: vi.fn(), isAxiosError: (error: unknown) => Boolean(error) },
+  default: {
+    post: vi.fn(),
+    get: vi.fn(),
+    isAxiosError: (error: unknown) => Boolean(error),
+  },
 }));
 const post = vi.mocked(axios.post);
 const get = vi.mocked(axios.get);
@@ -32,7 +36,10 @@ describe("auth service login", () => {
 
     expect(result).toMatchObject({
       status: "ok",
-      data: { session_id: sessionId, user: { first_name_in_vocative: "Ilias" } },
+      data: {
+        session_id: sessionId,
+        user: { first_name_in_vocative: "Ilias" },
+      },
     });
     expect(get).not.toHaveBeenCalled();
     expect(post).toHaveBeenCalledTimes(1);
@@ -69,19 +76,22 @@ describe("auth service login", () => {
 
     const result = await loginWithCredentials("user@example.com", "secret");
 
-    expect(result).toMatchObject({ status: "ok", data: { session_id: sessionId } });
+    expect(result).toMatchObject({
+      status: "ok",
+      data: { session_id: sessionId },
+    });
     expect(post).toHaveBeenCalledTimes(2);
     expect(post).toHaveBeenNthCalledWith(
       1,
       "https://api.e-food.gr/api/v1/user/Login",
       expect.anything(),
-      expect.anything()
+      expect.anything(),
     );
     expect(post).toHaveBeenNthCalledWith(
       2,
       "https://api.e-food.gr/api/v1/user/login",
       expect.anything(),
-      expect.anything()
+      expect.anything(),
     );
   });
 
@@ -93,7 +103,10 @@ describe("auth service login", () => {
     post.mockResolvedValueOnce({
       data: {
         status: "ok",
-        data: { session_id: "00000000-0000-0000-0000-000000000003", user: { first_name: "Ilias" } },
+        data: {
+          session_id: "00000000-0000-0000-0000-000000000003",
+          user: { first_name: "Ilias" },
+        },
       },
     } as never);
 
@@ -105,7 +118,7 @@ describe("auth service login", () => {
       2,
       "https://api.e-food.gr/api/v1/user/login",
       expect.anything(),
-      expect.anything()
+      expect.anything(),
     );
   });
 
@@ -118,7 +131,9 @@ describe("auth service login", () => {
       },
     } as never);
 
-    await expect(loginWithCredentials("user@example.com", "wrong")).resolves.toEqual({
+    await expect(
+      loginWithCredentials("user@example.com", "wrong"),
+    ).resolves.toEqual({
       status: "error",
       message: "Invalid email or password",
       error_code: "invalid_email",
@@ -139,7 +154,9 @@ describe("auth service login", () => {
       },
     });
 
-    await expect(loginWithCredentials("user@example.com", "wrong")).resolves.toEqual({
+    await expect(
+      loginWithCredentials("user@example.com", "wrong"),
+    ).resolves.toEqual({
       status: "error",
       message: "Invalid email or password",
       error_code: "invalid_email",
@@ -153,7 +170,9 @@ describe("auth service login", () => {
     };
     post.mockRejectedValueOnce(failure);
 
-    await expect(loginWithCredentials("user@example.com", "secret")).rejects.toBe(failure);
+    await expect(
+      loginWithCredentials("user@example.com", "secret"),
+    ).rejects.toBe(failure);
     expect(post).toHaveBeenCalledTimes(1);
   });
 });

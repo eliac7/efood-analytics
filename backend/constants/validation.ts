@@ -2,7 +2,8 @@ import type { ValidationResult } from "../types.js";
 
 // UUID v4 pattern for e-food session IDs
 // Format: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
-export const SESSION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const SESSION_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Email validation pattern
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,11 +46,16 @@ export function validatePassword(password: unknown): ValidationResult {
     return { valid: false, message: "Ο κωδικός είναι απαραίτητος" };
   }
   if (password.length < PASSWORD_MIN_LENGTH) {
-    return { valid: false, message: `Ο κωδικός πρέπει να έχει τουλάχιστον ${PASSWORD_MIN_LENGTH} χαρακτήρες` };
+    return {
+      valid: false,
+      message: `Ο κωδικός πρέπει να έχει τουλάχιστον ${PASSWORD_MIN_LENGTH} χαρακτήρες`,
+    };
   }
   if (password.length > PASSWORD_MAX_LENGTH) {
-    return { valid: false, message: `Ο κωδικός πρέπει να έχει λιγότερους από ${PASSWORD_MAX_LENGTH} χαρακτήρες` };
+    return {
+      valid: false,
+      message: `Ο κωδικός πρέπει να έχει λιγότερους από ${PASSWORD_MAX_LENGTH} χαρακτήρες`,
+    };
   }
   return { valid: true };
 }
-

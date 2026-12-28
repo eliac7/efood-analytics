@@ -4,7 +4,10 @@ import { fetchAllOrders } from "../services/orderService.js";
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
 
-dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
+dotenv.config({
+  path: fileURLToPath(new URL("../.env", import.meta.url)),
+  quiet: true,
+});
 
 interface CliOptions {
   sessionId?: string;
@@ -19,17 +22,21 @@ function readOptions(args: string[]): CliOptions {
     const arg = args[index];
 
     if (arg === "--session") {
-      if (!args[index + 1] || args[index + 1].startsWith("--")) throw new Error("--session requires a value.");
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--session requires a value.");
       options.sessionId = args[index + 1];
       index += 1;
     } else if (arg === "--out") {
-      if (!args[index + 1] || args[index + 1].startsWith("--")) throw new Error("--out requires a value.");
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--out requires a value.");
       options.outputPath = args[index + 1];
       index += 1;
     } else if (arg === "--force") {
       options.force = true;
     } else if (arg === "--help" || arg === "-h") {
-      console.log(`Usage:\n  EFOOD_SESSION_ID=<session-id> npm run download:orders --prefix backend\n\nOptions:\n  --session <id>  Session ID (prefer EFOOD_SESSION_ID instead)\n  --out <path>    Output path; defaults to data/orders-<timestamp>.json\n  --force         Allow replacing an existing output file`);
+      console.log(
+        `Usage:\n  EFOOD_SESSION_ID=<session-id> npm run download:orders --prefix backend\n\nOptions:\n  --session <id>  Session ID (prefer EFOOD_SESSION_ID instead)\n  --out <path>    Output path; defaults to data/orders-<timestamp>.json\n  --force         Allow replacing an existing output file`,
+      );
       process.exit(0);
     } else {
       throw new Error(`Unknown option: ${arg}`);
@@ -53,14 +60,18 @@ async function main(): Promise<void> {
   const sessionId = options.sessionId ?? process.env.EFOOD_SESSION_ID;
 
   if (!sessionId) {
-    throw new Error("Missing session ID. Set EFOOD_SESSION_ID or pass --session <id>.");
+    throw new Error(
+      "Missing session ID. Set EFOOD_SESSION_ID or pass --session <id>.",
+    );
   }
 
   const defaultFilename = `orders-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   const outputPath = resolve(options.outputPath ?? `data/${defaultFilename}`);
 
   if (!options.force && (await fileExists(outputPath))) {
-    throw new Error(`Refusing to overwrite ${outputPath}. Choose another --out path or add --force.`);
+    throw new Error(
+      `Refusing to overwrite ${outputPath}. Choose another --out path or add --force.`,
+    );
   }
 
   console.log("Downloading order history from e-food...");

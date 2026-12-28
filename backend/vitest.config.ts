@@ -9,7 +9,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      include: ["services/**/*.ts", "routes/**/*.ts", "middlewares/**/*.ts", "constants/**/*.ts", "utils/**/*.ts", "app.ts"],
+      include: [
+        "services/**/*.ts",
+        "routes/**/*.ts",
+        "middlewares/**/*.ts",
+        "constants/**/*.ts",
+        "utils/**/*.ts",
+        "app.ts",
+      ],
     },
   },
 });
