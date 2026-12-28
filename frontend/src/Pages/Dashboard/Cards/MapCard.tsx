@@ -31,9 +31,15 @@ export default function MapCard({
         >
           <Flex direction={"column"} className="w-full h-full">
             <Text size="xl" fw={400} ta="left" className="flex-1">
-              {mostFrequent ? <>Η πόλη στην οποία πραγματοποιήσατε τις περισσότερες παραγγελίες
-              είναι η πόλη <b>"{mostFrequent[0]}"</b> με{" "}
-              <b>{mostFrequent[1]}</b> παραγγελίες.</> : NO_DATA}
+              {mostFrequent ? (
+                <>
+                  Η πόλη στην οποία πραγματοποιήσατε τις περισσότερες
+                  παραγγελίες είναι η πόλη <b>"{mostFrequent[0]}"</b> με{" "}
+                  <b>{mostFrequent[1]}</b> παραγγελίες.
+                </>
+              ) : (
+                NO_DATA
+              )}
             </Text>
             <Text
               size="sm"

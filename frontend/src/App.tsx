@@ -19,15 +19,18 @@ const theme = createTheme({
 const colorSchemeManager: MantineColorSchemeManager = {
   get: () => {
     if (typeof window === "undefined") return "light";
-    return (localStorage.getItem("mantine-color-scheme") as "light" | "dark") || "light";
+    return (
+      (localStorage.getItem("mantine-color-scheme") as "light" | "dark") ||
+      "light"
+    );
   },
   set: (value) => {
     if (typeof window !== "undefined") {
       localStorage.setItem("mantine-color-scheme", value);
     }
   },
-  subscribe: () => () => { },
-  unsubscribe: () => { },
+  subscribe: () => () => {},
+  unsubscribe: () => {},
   clear: () => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("mantine-color-scheme");
@@ -37,15 +40,13 @@ const colorSchemeManager: MantineColorSchemeManager = {
 
 function App() {
   useEffect(() => {
-    const storedScheme = localStorage.getItem("mantine-color-scheme") || "light";
+    const storedScheme =
+      localStorage.getItem("mantine-color-scheme") || "light";
     document.documentElement.classList.toggle("dark", storedScheme === "dark");
   }, []);
 
   return (
-    <MantineProvider
-      theme={theme}
-      colorSchemeManager={colorSchemeManager}
-    >
+    <MantineProvider theme={theme} colorSchemeManager={colorSchemeManager}>
       <Notifications position="bottom-right" />
       <Background />
 

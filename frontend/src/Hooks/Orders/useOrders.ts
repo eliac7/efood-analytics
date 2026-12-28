@@ -14,10 +14,13 @@ export const useOrders = () => {
     isPending: isLoadingOrders,
   } = useMutation({
     mutationFn: async (requestUser: User) => {
-      const response = await EfoodAxios.get("/orders", { headers: { session_id: requestUser.session_id } });
+      const response = await EfoodAxios.get("/orders", {
+        headers: { session_id: requestUser.session_id },
+      });
       return parseOrderAnalyticsResponse(response.data);
     },
-    onSuccess: (orders, requestUser) => dispatch({ type: "SET_ORDERS", payload: orders, requestUser }),
+    onSuccess: (orders, requestUser) =>
+      dispatch({ type: "SET_ORDERS", payload: orders, requestUser }),
   });
 
   const fetchOrders = () => {

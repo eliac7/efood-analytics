@@ -20,7 +20,7 @@ function LoginFormWithID() {
         if (!value) return "Το ID είναι υποχρεωτικό";
         if (
           !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(
-            value
+            value,
           )
         ) {
           return "Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX";
@@ -35,7 +35,9 @@ function LoginFormWithID() {
       <form
         className="w-full"
         onSubmit={form.onSubmit((values) => {
-          loginWithSessionId(values.id.replace(/\s/g, "").replace(/['"]+/g, ""));
+          loginWithSessionId(
+            values.id.replace(/\s/g, "").replace(/['"]+/g, ""),
+          );
         })}
       >
         <Stack>

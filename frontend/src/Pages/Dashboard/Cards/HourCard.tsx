@@ -63,12 +63,18 @@ export default function HourCard({
         >
           <Flex direction={"column"} className="w-full h-full">
             <Text size="xl" fw={400} ta="left" className="flex-1">
-              {mostFrequent ? <>Τις περισσότερες φορές, λιγουρεύτηκες{" "}
-              {time === "νύχτα" ? "τη " : "το "}
-              <b>
-                {time} ({hour})
-              </b>{" "}
-              με <b>{orders}</b> παραγγελίες συνολικά</> : NO_DATA}
+              {mostFrequent ? (
+                <>
+                  Τις περισσότερες φορές, λιγουρεύτηκες{" "}
+                  {time === "νύχτα" ? "τη " : "το "}
+                  <b>
+                    {time} ({hour})
+                  </b>{" "}
+                  με <b>{orders}</b> παραγγελίες συνολικά
+                </>
+              ) : (
+                NO_DATA
+              )}
             </Text>
             <Text
               size="sm"

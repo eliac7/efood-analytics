@@ -51,11 +51,15 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
       <Tooltip
         label={
           isRefreshAllowed ? (
-            <span className={`${!isDark ? 'text-white' : 'text-gray-900'} text-center`}>
+            <span
+              className={`${!isDark ? "text-white" : "text-gray-900"} text-center`}
+            >
               Ανανέωση παραγγελιών{" "}
             </span>
           ) : (
-            <span className={`${!isDark ? 'text-white' : 'text-gray-900'} text-center`}>
+            <span
+              className={`${!isDark ? "text-white" : "text-gray-900"} text-center`}
+            >
               Μπορείτε να ανανεώσετε τις παραγγελίες σας σε{" "}
               <span className="text-red-500">{timeLeft}</span> λεπτά
             </span>
@@ -78,7 +82,7 @@ function TimeStampChecker({ refetch }: { refetch: () => Promise<unknown> }) {
             style={{
               backgroundColor: isDark
                 ? "rgba(255, 255, 255, 0.1)"
-                : "rgba(0, 0, 0, 0.05)"
+                : "rgba(0, 0, 0, 0.05)",
             }}
           >
             <FiRefreshCcw size={20} />

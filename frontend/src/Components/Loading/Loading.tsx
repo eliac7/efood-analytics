@@ -6,7 +6,10 @@ interface LoadingProps {
   variant?: "analytics" | "login";
 }
 
-const Loading: React.FC<LoadingProps> = ({ isLoading, variant = "analytics" }) => {
+const Loading: React.FC<LoadingProps> = ({
+  isLoading,
+  variant = "analytics",
+}) => {
   const analyticsMessages = useMemo(
     () => [
       "Φέρνουμε το ιστορικό παραγγελιών σου…",
@@ -16,7 +19,7 @@ const Loading: React.FC<LoadingProps> = ({ isLoading, variant = "analytics" }) =
       "Βρίσκουμε τα πιο συχνά πιάτα σου…",
       "Ζεσταίνουμε τους πίνακες ελέγχου…",
     ],
-    []
+    [],
   );
 
   const loginMessages = useMemo(
@@ -25,7 +28,7 @@ const Loading: React.FC<LoadingProps> = ({ isLoading, variant = "analytics" }) =
       "Προετοιμάζουμε το προφίλ σου…",
       "Σε λίγο θα είσαι μέσα…",
     ],
-    []
+    [],
   );
 
   const messages = variant === "analytics" ? analyticsMessages : loginMessages;

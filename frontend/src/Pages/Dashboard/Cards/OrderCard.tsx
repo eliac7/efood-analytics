@@ -9,7 +9,7 @@ function OrderCard({ data }: { data: MostOrderedProduct }) {
   return (
     <Card
       shadow="sm"
-      style={{ 
+      style={{
         backgroundColor: "rgba(14, 165, 233, 0.25)",
       }}
       className="h-full w-full rounded-md bg-clip-padding backdrop-filter backdrop-blur-sm shadow-xl cursor-auto"
@@ -21,7 +21,10 @@ function OrderCard({ data }: { data: MostOrderedProduct }) {
               <img
                 src={data.image || noAvatar}
                 alt={data.name || "Προϊόν"}
-                onError={(event) => { if (!event.currentTarget.src.endsWith(noAvatar)) event.currentTarget.src = noAvatar; }}
+                onError={(event) => {
+                  if (!event.currentTarget.src.endsWith(noAvatar))
+                    event.currentTarget.src = noAvatar;
+                }}
                 className="rounded-full h-20 w-20 object-cover"
               />
             </div>
@@ -46,7 +49,9 @@ function OrderCard({ data }: { data: MostOrderedProduct }) {
           </div>
         </div>
         <div className="flex items-center justify-start">
-            <p className="text-sm">Προϊόν με τη μεγαλύτερη ποσότητα (χωρίς προσφορές)</p>
+          <p className="text-sm">
+            Προϊόν με τη μεγαλύτερη ποσότητα (χωρίς προσφορές)
+          </p>
         </div>
       </Stack>
     </Card>

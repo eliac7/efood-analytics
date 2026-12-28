@@ -7,12 +7,17 @@ import { formatAmount, NO_DATA } from "../../../utils/helpers";
 import noAvatar from "../../../Assets/Images/no-avatar.webp";
 
 function RestaurantCard({ data }: { data: Restaurant }) {
-  const hasLocation = typeof data.latitude === "number" && Number.isFinite(data.latitude) && Math.abs(data.latitude) <= 90 &&
-    typeof data.longitude === "number" && Number.isFinite(data.longitude) && Math.abs(data.longitude) <= 180;
+  const hasLocation =
+    typeof data.latitude === "number" &&
+    Number.isFinite(data.latitude) &&
+    Math.abs(data.latitude) <= 90 &&
+    typeof data.longitude === "number" &&
+    Number.isFinite(data.longitude) &&
+    Math.abs(data.longitude) <= 180;
   return (
     <Card
       shadow="sm"
-      style={{ 
+      style={{
         backgroundColor: "rgba(14, 165, 233, 0.25)",
       }}
       className="h-full w-full rounded-md bg-clip-padding backdrop-filter backdrop-blur-sm shadow-xl cursor-auto"
@@ -36,7 +41,7 @@ function RestaurantCard({ data }: { data: Restaurant }) {
             ) : null}
           </div>
           <div>
-              {data.is_open === undefined ? null : data.is_open ? (
+            {data.is_open === undefined ? null : data.is_open ? (
               <Tooltip
                 label="Το κατάστημα είναι ανοιχτό"
                 withArrow
@@ -71,7 +76,10 @@ function RestaurantCard({ data }: { data: Restaurant }) {
               <img
                 src={data.logo || noAvatar}
                 alt={data.name || "Κατάστημα"}
-                onError={(event) => { if (!event.currentTarget.src.endsWith(noAvatar)) event.currentTarget.src = noAvatar; }}
+                onError={(event) => {
+                  if (!event.currentTarget.src.endsWith(noAvatar))
+                    event.currentTarget.src = noAvatar;
+                }}
                 className="rounded-full h-20 w-20"
               />
             </div>
@@ -81,14 +89,18 @@ function RestaurantCard({ data }: { data: Restaurant }) {
                 {data.name || "Κατάστημα"} <br />
               </p>
               <div className="flex items-center">
-                {hasLocation ? <a
-                  className="text-sm cursor-pointer no-underline hover:underline text-gray-500 dark:text-gray-900"
-                  href={`https://maps.google.com/?q=${data.latitude},${data.longitude}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {data.address || "Δες στον χάρτη"}
-                </a> : <span>{data.address || NO_DATA}</span>}
+                {hasLocation ? (
+                  <a
+                    className="text-sm cursor-pointer no-underline hover:underline text-gray-500 dark:text-gray-900"
+                    href={`https://maps.google.com/?q=${data.latitude},${data.longitude}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {data.address || "Δες στον χάρτη"}
+                  </a>
+                ) : (
+                  <span>{data.address || NO_DATA}</span>
+                )}
               </div>
             </div>
           </div>
@@ -106,7 +118,7 @@ function RestaurantCard({ data }: { data: Restaurant }) {
         </div>
         <div className="flex items-center justify-start">
           <p className="text-sm">
-              Το κατάστημα στο οποίο ξοδεύτηκαν τα περισσότερα χρήματα
+            Το κατάστημα στο οποίο ξοδεύτηκαν τα περισσότερα χρήματα
           </p>
         </div>
       </Stack>

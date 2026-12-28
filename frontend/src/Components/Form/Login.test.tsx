@@ -36,27 +36,44 @@ describe("login UI", () => {
     const user = userEvent.setup();
     renderWithProviders(<Login />);
 
-    expect(screen.getByPlaceholderText("Εισάγετε το ID σας")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Εισάγετε το ID σας"),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByLabelText("E-mail"));
 
-    expect(await screen.findByPlaceholderText("Εισάγετε το email σας")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Εισάγετε τον κωδικό σας")).toBeInTheDocument();
+    expect(
+      await screen.findByPlaceholderText("Εισάγετε το email σας"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Εισάγετε τον κωδικό σας"),
+    ).toBeInTheDocument();
   });
 
   it("validates email form input and submits valid credentials", async () => {
     const user = userEvent.setup();
     renderWithProviders(<LoginFormWithEmail />);
 
-    await user.type(screen.getByPlaceholderText("Εισάγετε το email σας"), "bad-email");
-    await user.type(screen.getByPlaceholderText("Εισάγετε τον κωδικό σας"), "secret");
+    await user.type(
+      screen.getByPlaceholderText("Εισάγετε το email σας"),
+      "bad-email",
+    );
+    await user.type(
+      screen.getByPlaceholderText("Εισάγετε τον κωδικό σας"),
+      "secret",
+    );
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     expect(login).not.toHaveBeenCalled();
-    expect(await screen.findByText("Παρακαλώ εισάγετε ένα έγκυρο email")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Παρακαλώ εισάγετε ένα έγκυρο email"),
+    ).toBeInTheDocument();
 
     await user.clear(screen.getByPlaceholderText("Εισάγετε το email σας"));
-    await user.type(screen.getByPlaceholderText("Εισάγετε το email σας"), "user@example.com");
+    await user.type(
+      screen.getByPlaceholderText("Εισάγετε το email σας"),
+      "user@example.com",
+    );
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     await waitFor(() => {
@@ -74,12 +91,17 @@ describe("login UI", () => {
     expect(loginWithSessionId).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(
-        screen.getAllByText("Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX")
+        screen.getAllByText(
+          "Το ID πρέπει να έχει τη μορφή XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+        ),
       ).toHaveLength(2);
     });
 
     await user.clear(screen.getByPlaceholderText("Εισάγετε το ID σας"));
-    await user.type(screen.getByPlaceholderText("Εισάγετε το ID σας"), testUser.session_id);
+    await user.type(
+      screen.getByPlaceholderText("Εισάγετε το ID σας"),
+      testUser.session_id,
+    );
     await user.click(screen.getByRole("button", { name: "Σύνδεση" }));
 
     await waitFor(() => {
@@ -98,11 +120,12 @@ describe("login UI", () => {
 
     renderWithProviders(<AlreadyLoggedIn />);
 
-    expect(screen.getByText(`Καλώς ήρθες ${testUser.name}`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Δες τα στατιστικά σου" })).toHaveAttribute(
-      "href",
-      "/dashboard"
-    );
+    expect(
+      screen.getByText(`Καλώς ήρθες ${testUser.name}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Δες τα στατιστικά σου" }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 });
 
@@ -123,7 +146,7 @@ describe("protected routes", () => {
           <Route path="dashboard" element={<div>Protected dashboard</div>} />
         </Route>
       </Routes>,
-      { route: "/dashboard" }
+      { route: "/dashboard" },
     );
 
     expect(await screen.findByText("Home page")).toBeInTheDocument();
@@ -145,7 +168,7 @@ describe("protected routes", () => {
           <Route path="dashboard" element={<div>Protected dashboard</div>} />
         </Route>
       </Routes>,
-      { route: "/dashboard" }
+      { route: "/dashboard" },
     );
 
     expect(screen.getByText("Protected dashboard")).toBeInTheDocument();

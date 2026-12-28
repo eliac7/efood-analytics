@@ -16,7 +16,9 @@ function LoginFormWithEmail() {
           ? null
           : "Παρακαλώ εισάγετε ένα έγκυρο email",
       password: (value) =>
-        value.length >= 6 && value.length <= 128 ? null : "Ο κωδικός πρέπει να έχει 6–128 χαρακτήρες",
+        value.length >= 6 && value.length <= 128
+          ? null
+          : "Ο κωδικός πρέπει να έχει 6–128 χαρακτήρες",
     },
   });
 
